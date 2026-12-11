@@ -23,7 +23,7 @@ import requests
 BASE_DIR = Path(__file__).resolve().parent
 POSTS_DIR = BASE_DIR / "posts"
 TEMPLATE = POSTS_DIR / "post_template.html"
-SITE_URL = os.environ.get("SITE_URL", "https://sudomarc.github.io/carbone-blog").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://blog.carbone-tech.online").rstrip("/")
 AUTHOR = os.environ.get("CARBONE_AUTHOR", "Carbone Notes")
 CATEGORIES = ("technology", "cybersecurity", "health", "science")
 AI_PROVIDER = os.environ.get("AI_PROVIDER", "nvidia").strip().lower()
