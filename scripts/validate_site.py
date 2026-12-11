@@ -53,6 +53,8 @@ def validate_post(path: Path) -> tuple[int, dict]:
         fail(f"{path}: canonical article is missing CARBONE_META")
     if int(meta.get("id", -1)) != number:
         fail(f"{path}: metadata id mismatch")
+    if 'src="../js/reading.js"' not in text:
+        fail(f"{path}: shared article reading script is missing")
     if meta.get("slug") != path.stem:
         fail(f"{path}: slug mismatch")
     if meta.get("category") not in {"technology", "cybersecurity", "health", "science"}:
@@ -114,7 +116,7 @@ def main() -> None:
     except json.JSONDecodeError as exc:
         fail(f"posts/manifest.json is invalid JSON: {exc}")
     manifest_posts = manifest.get("posts") if isinstance(manifest, dict) else None
-    if manifest.get("schema_version") != 1 or not isinstance(manifest_posts, list):
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1 or not isinstance(manifest_posts, list):
         fail("posts/manifest.json has an unsupported schema")
     manifest_by_slug = {
         post.get("slug"): post for post in manifest_posts
