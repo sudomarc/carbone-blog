@@ -279,7 +279,7 @@ class NvidiaNimTests(unittest.TestCase):
 
     def test_daily_publication_limit_stops_a_fourth_article(self) -> None:
         posts = [
-            {"published_at": f"2026-12-11T0{hour}:00:00+00:00"}
+            {"published_at": f"2026-12-11T{hour:02d}:00:00+00:00"}
             for hour in (8, 13, 18)
         ]
         with self.assertRaisesRegex(RuntimeError, "daily publishing limit reached"):
@@ -290,7 +290,7 @@ class NvidiaNimTests(unittest.TestCase):
 
     def test_daily_publication_limit_allows_the_next_day(self) -> None:
         posts = [
-            {"published_at": f"2026-12-11T0{hour}:00:00+00:00"}
+            {"published_at": f"2026-12-11T{hour:02d}:00:00+00:00"}
             for hour in (8, 13, 18)
         ]
         generate.enforce_daily_publication_limit(
