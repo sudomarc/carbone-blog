@@ -56,7 +56,16 @@
         <input class="archive-search" id="archive-search" type="search" placeholder="Search titles, subjects and topics…" autocomplete="off">
         <p class="archive-filter-note" id="archive-filter-note">Search by title, subject or excerpt.</p>
       </div>
-      <p class="archive-count" id="archive-count" aria-live="polite"></p>
+      <div class="archive-tools">
+        <label class="archive-sort-wrap" for="archive-sort">
+          <span>Sort by</span>
+          <select class="archive-sort" id="archive-sort">
+            <option value="newest">Most recent</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+        <p class="archive-count" id="archive-count" aria-live="polite"></p>
+      </div>
     </div>
   </div>
   <section class="archive-year" aria-labelledby="archive-year-title">
@@ -135,10 +144,11 @@
   const input=document.getElementById("archive-search");
   const list=document.querySelector(".archive-month");
   const count=document.getElementById("archive-count");
+  const sort=document.getElementById("archive-sort");
   const note=document.getElementById("archive-filter-note");
   const empty=document.getElementById("archive-empty");
   const filters=Array.from(document.querySelectorAll("[data-topic-filter]"));
-  if(!input||!list||!count||!note||!empty)return;
+  if(!input||!list||!count||!sort||!note||!empty)return;
   const items=Array.from(list.querySelectorAll("li"));
   const topics=["technology","cybersecurity","health","science"];
   const labels={technology:"Technology",cybersecurity:"Cybersecurity",health:"Health",science:"Science"};
@@ -154,6 +164,15 @@
       button.classList.toggle("is-active",active);
       button.setAttribute("aria-pressed",String(active));
     });
+  }
+  function sortItems(){
+    const direction=sort.value==="oldest"?1:-1;
+    const sorted=[...items].sort((a,b)=>{
+      const aDate=Date.parse(a.querySelector(".archive-date")?.dateTime||"");
+      const bDate=Date.parse(b.querySelector(".archive-date")?.dateTime||"");
+      return (aDate-bDate)*direction;
+    });
+    sorted.forEach(item=>list.appendChild(item));
   }
   function filter(){
     const query=normalize(input.value.trim());let visible=0;
@@ -177,6 +196,8 @@
   }));
   window.addEventListener("popstate",()=>{activeTopic=readTopic();filter()});
   input.addEventListener("input",filter);
+  sort.addEventListener("change",()=>{sortItems();filter()});
+  sortItems();
   filter();
 })();
 </script></body></html>

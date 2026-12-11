@@ -68,7 +68,7 @@ carbone-blog/
 
 ## AI Article Generation
 
-The publishing workflow uses **NVIDIA NIM by default**.
+The production GitHub Actions publisher is pinned to **NVIDIA NIM** and runs three times per day (08:00, 13:00 and 18:00 UTC / Guinea time). It refuses to publish more than three articles per UTC day and skips source URLs already cited by an existing article.
 
 1. Add the repository secret `NVIDIA_API_KEY` in GitHub → Settings → Secrets and variables → Actions.
 2. Keep `NEWS_API_KEY` configured for source retrieval.
@@ -76,7 +76,9 @@ The publishing workflow uses **NVIDIA NIM by default**.
 
 NVIDIA NIM uses the OpenAI-compatible `/v1/chat/completions` endpoint at `https://integrate.api.nvidia.com/v1`.
 
-**OpenRouter is retained as a legacy provider**, not the default. To use it deliberately, set the repository variable `AI_PROVIDER=openrouter` and provide the `OPENROUTER_API_KEY` secret. Its model and fallback settings remain available through `OPENROUTER_MODEL` and `OPENROUTER_FALLBACK_MODELS`.
+Production Actions do not use OpenRouter. The local generator still retains its explicit legacy adapter for backwards compatibility, but the production workflow always sets `AI_PROVIDER=nvidia`.
+
+**Troubleshooting HTTP 403:** a successful `GET /v1/models` does not prove hosted inference access. A 403 from `POST /v1/chat/completions` is consistent with an NVIDIA Build account missing the `Public API Endpoints` permission. Generate a key from [NVIDIA Build](https://build.nvidia.com/) with that permission, replace the GitHub Actions secret `NVIDIA_API_KEY`, and rerun the workflow. If the permission is not offered during key creation, contact NVIDIA support.
 
 ## Creating Blog Posts
 
