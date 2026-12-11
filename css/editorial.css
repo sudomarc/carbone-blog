@@ -143,26 +143,22 @@ button { color: inherit; }
 
 /* Editorial cover */
 .home-intro {
-  position: relative; overflow: hidden; isolation: isolate;
-  margin: 2rem 0 5.1rem; padding: clamp(1.5rem, 4vw, 3.25rem);
-  background: var(--graphite); color: var(--quartz);
-  border: 1px solid var(--rock);
+  position: relative; margin: 2rem 0 4.5rem;
+  padding: clamp(1.5rem, 4vw, 3rem) 0;
+  background: transparent; color: var(--ink);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   animation: rise-in .65s var(--ease) both;
 }
-.home-intro::before {
-  position: absolute; z-index: -2; inset: 0; content: "";
-  background-image: linear-gradient(rgba(190,181,170,.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(190,181,170,.07) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: linear-gradient(90deg, transparent 0%, black 40%, black 100%);
-  opacity: .55;
-}
-.home-intro::after {
-  position: absolute; z-index: -1; right: -15rem; bottom: -25rem;
-  width: 49rem; aspect-ratio: 1; border: 1px solid rgba(232,111,67,.14);
-  border-radius: 50%; content: "";
-  box-shadow: 0 0 0 42px rgba(232,111,67,.025), 0 0 0 84px rgba(232,111,67,.02);
-}
+.home-intro::before, .home-intro::after { display: none; }
+.home-intro-masthead, .home-intro-foot { color: var(--muted); }
+.home-intro-masthead { border-bottom-color: var(--line); }
+.home-intro-foot { border-top-color: var(--line); }
+.home-intro-masthead strong, .home-intro-foot span:last-child { color: var(--accent); }
+.home-label { color: var(--accent); }
+.home-dek { color: var(--muted); }
+.home-intro h1 em { color: var(--accent); }
+.home-structure { opacity: .78; }
+.button-secondary { border-color: var(--line-strong); color: var(--ink); }
 .home-intro-masthead, .home-intro-foot {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   color: var(--mineral); font: 500 .57rem/1.4 var(--mono);
@@ -470,11 +466,12 @@ button { color: inherit; }
 }
 .footer-signature { display: flex; align-items: flex-start; gap: .9rem; }
 .footer-mark {
-  display: grid; place-items: center; width: 42px; height: 42px;
-  border: 1px solid rgba(190,181,170,.5); color: var(--acid);
-  font: 600 .8rem/1 var(--display); letter-spacing: -.05em;
+  display: block; flex: 0 0 auto; width: 92px; height: 59px;
+  border: 0; background: url("https://carbone-tech.online/carbone-logo.svg") center / contain no-repeat;
+  color: transparent; font-size: 0; letter-spacing: 0;
+  filter: brightness(0) invert(1);
 }
-.footer-mark span { color: var(--mineral); }
+.footer-mark span { display: none; }
 .footer-signature strong { display: block; font: 600 .88rem/1.2 var(--display); }
 .footer-signature p { margin: .35rem 0 0; color: var(--mineral); font-size: .75rem; }
 .footer-links-group { display: grid; align-content: start; gap: .65rem; }
