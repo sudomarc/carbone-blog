@@ -841,7 +841,7 @@ def write_archive_topics(posts: list[dict[str, Any]]) -> None:
     rows = []
     for p in sorted(posts, key=lambda x: parse_iso(x["published_at"]), reverse=True):
         dt = parse_iso(p["published_at"])
-        rows.append(f'<li><a class="archive-item" href="posts/{p["slug"]}.html"><time class="archive-date" datetime="{p["published_at"]}">{dt.strftime("%B %-d")}</time><span class="archive-title">{html.escape(p["title"])}</span><span class="archive-cat">{p["category"].title()}</span></a></li>')
+        rows.append(f'<li><a class="archive-item" href="posts/{p["slug"]}.html"><time class="archive-date" datetime="{p["published_at"]}">{dt.strftime("%B %-d")}</time><span class="archive-title">{html.escape(p["title"])}</span><span class="archive-cat">{p["category"].title()}</span><span class="archive-search-content" aria-hidden="true">{html.escape(p["excerpt"])}</span></a></li>')
     pattern = r'<ul class="archive-month">.*?</ul></section>'
     text, count = re.subn(pattern, '<ul class="archive-month">\n' + "\n".join(rows) + '\n</ul></section>', text, count=1, flags=re.S)
     if count != 1:
