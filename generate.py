@@ -626,7 +626,12 @@ def generated_post(
 def render_post(meta: dict[str, Any], body: str, source: dict[str, str]) -> str:
     template = TEMPLATE.read_text(encoding="utf-8")
     image = html.escape(meta["image"], quote=True)
-    alt = html.escape(meta["image_alt"], quote=True)
+    illustrative_image = urlparse(meta["image"]).hostname == "images.unsplash.com"
+    alt = "" if illustrative_image else html.escape(meta["image_alt"], quote=True)
+    image_caption = "Illustrative image" if illustrative_image else html.escape(meta["image_alt"])
+    source_publisher = html.escape(source["source"])
+    source_title = html.escape(source["title"])
+    source_url = html.escape(source["url"], quote=True)
     values = {
         "POST_EXCERPT_PLAIN": html.escape(meta["excerpt"], quote=True), "POST_AUTHOR": html.escape(meta["author"], quote=True),
         "POST_CANONICAL": f"{SITE_URL}/posts/{meta['slug']}.html", "POST_IMAGE_URL": image,
@@ -634,8 +639,8 @@ def render_post(meta: dict[str, Any], body: str, source: dict[str, str]) -> str:
         "POST_TITLE": html.escape(meta["title"]), "POST_EXCERPT": html.escape(meta["excerpt"]), "POST_NUMBER": str(meta["id"]),
         "POST_READ_TIME": str(max(1, round(len(clean_text(body).split()) / 220))),
         "POST_IMAGE_ELEMENT": f'<img src="{image}" alt="{alt}" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async">',
-        "POST_IMAGE_ALT": alt, "POST_BODY": body,
-        "POST_SOURCES": f'<h2 id="sources-title">Sources</h2><ul><li><a href="{html.escape(source["url"], quote=True)}" rel="noopener noreferrer">{html.escape(source["source"])} — {html.escape(source["title"])}</a></li></ul>',
+        "POST_IMAGE_CAPTION": image_caption, "POST_BODY": body,
+        "POST_SOURCES": f'<h2 id="sources-title">Sources</h2><ul class="source-list"><li class="source-item"><span class="source-publisher">{source_publisher}</span><a class="source-link" href="{source_url}" rel="noopener noreferrer">{source_title}<span class="source-link-mark" aria-hidden="true">↗</span></a></li></ul>',
         "POST_DATE": display_date(meta["published_at"]),
     }
     for key, value in values.items():
@@ -651,6 +656,20 @@ def canonical_posts(posts: list[dict[str, Any]] | None = None) -> list[dict[str,
         key = re.sub(r"[^a-z0-9]+", " ", post["title"].lower()).strip()
         selected[key] = post
     return sorted(selected.values(), key=lambda x: parse_iso(x["published_at"]))
+
+
+def write_post_manifest(posts: list[dict[str, Any]]) -> None:
+    """Write the canonical article metadata consumed by in-page related reading."""
+    fields = ("id", "slug", "title", "excerpt", "category", "published_at")
+    manifest_posts = [
+        {field: post[field] for field in fields}
+        for post in sorted(posts, key=lambda item: parse_iso(item["published_at"]), reverse=True)
+    ]
+    manifest = {"schema_version": 1, "posts": manifest_posts}
+    (POSTS_DIR / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 def update_index(posts: list[dict[str, Any]]) -> None:
@@ -754,13 +773,14 @@ def main() -> None:
     validate_generated_post({**draft, "published_at": published_at})
     next_id = max([p["id"] for p in recent] + [0]) + 1
     meta = {"id": next_id, "slug": slug_for(next_id), "title": draft["title"], "excerpt": draft["excerpt"], "category": draft["category"],
-            "published_at": published_at, "updated_at": published_at, "author": AUTHOR, "image": UNSPLASH_IMAGES[draft["category"]], "image_alt": f"Illustration for {draft['title']}"}
+            "published_at": published_at, "updated_at": published_at, "author": AUTHOR, "image": UNSPLASH_IMAGES[draft["category"]], "image_alt": ""}
     rendered = render_post(meta, draft["body"], draft["source"])
     if not rendered.lstrip().lower().startswith("<!doctype html>"):
         fail("RENDER", "html", "rendered article is missing doctype")
     output = POSTS_DIR / f"{meta['slug']}.html"
     output.write_text(rendered, encoding="utf-8")
     all_posts = canonical_posts(recent_metadata())
+    write_post_manifest(all_posts)
     update_index(all_posts)
     write_archive_topics(all_posts)
     generate_feed(all_posts)
