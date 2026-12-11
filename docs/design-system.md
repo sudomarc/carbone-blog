@@ -42,3 +42,29 @@ CARBONE Notes is a publication within the CARBONE ecosystem. It shares the studi
 - Body text remains readable and calm; metadata is visibly secondary.
 - Keyboard focus, reduced motion, contrast, responsive navigation, and dark theme are preserved.
 - No sample articles, invented authors, fabricated citations, or placeholder editorial claims are added.
+
+
+## Editorial redesign (2026-12-11)
+
+The publication interface follows the conventions of established
+editorial blogs — Anthropic's newsroom is the reference — while
+keeping the CARBONE identity above:
+
+- **One token file, one component file.** `assets/css/brand.css`
+  holds only tokens (palette and type shared with carbone-site);
+  `assets/css/site.css` holds every component rule. There is no
+  second, competing visual system.
+- **Typography carries the design.** Newsreader (serif) for
+  headlines, summaries, and article body; Inter for interface
+  text; Space Grotesk only for the wordmark. No monospace
+  micro-labels, no numbered section markers.
+- **The writing is the interface.** Home = short statement of
+  purpose, subject links, the most recent article featured, then
+  a hairline list (subject · date · reading time, title, summary).
+  No decorative geometry, hero illustration, or card grid.
+- **Article page** is a single centred reading column
+  (42rem measure, 19px serif, 1.75 line-height) with an automatic
+  table of contents when the article has at least three sections,
+  a quiet byline, and sources set as a simple numbered list.
+- Accent colour stays the CARBONE muted forest (`#53634f` light,
+  `#b7c6b0` dark); it is used for links and labels only.

@@ -141,6 +141,21 @@ def parse_article(path: Path) -> dict:
     if len(body_words) < 80:
         raise BuildError(f"{path}: article body needs at least 80 words (found {len(body_words)})")
     rendered = MARKDOWN.render(body)
+    toc: list[dict] = []
+    used_ids: set[str] = set()
+
+    def _anchor(match: re.Match) -> str:
+        text = re.sub(r"<[^>]+>", "", match.group(1)).strip()
+        base = re.sub(r"[^a-z0-9]+", "-", text.casefold()).strip("-") or "section"
+        anchor, suffix = base, 2
+        while anchor in used_ids:
+            anchor = f"{base}-{suffix}"
+            suffix += 1
+        used_ids.add(anchor)
+        toc.append({"id": anchor, "label": html.unescape(text)})
+        return f'<h2 id="{anchor}">{match.group(1)}</h2>'
+
+    rendered = re.sub(r"<h2>(.*?)</h2>", _anchor, rendered, flags=re.S)
     if not re.search(r"<p>\s*\S", rendered):
         raise BuildError(f"{path}: article body did not render readable text")
     body_inspector = ArticleBodyInspector()
@@ -212,6 +227,7 @@ def parse_article(path: Path) -> dict:
         "word_count": len(body_words),
         "reading_time": max(1, math.ceil(len(body_words) / WORDS_PER_MINUTE)),
         "body_html": rendered,
+        "toc": toc,
         "sources": normalized_sources,
         "hero_image": "/" + hero_image if hero_image else None,
         "hero_image_alt": hero_alt.strip() if hero_alt else None,
@@ -266,9 +282,9 @@ def head(title: str, description: str, path: str, kind: str = "website", json_ld
   <script>try{{const t=localStorage.getItem('carbone-notes-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}}catch{{}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/brand.css">
+  <link rel="stylesheet" href="/assets/css/site.css">
   <script src="/assets/js/theme.js" defer></script>
   <script type="application/ld+json">{graph}</script>
 </head>'''
@@ -291,12 +307,18 @@ def header(active: str = "") -> str:
   </div>
 </header>'''
 def footer() -> str:
-    return '''<footer class="site-footer">
+    subjects = "".join(f'<a href="/{slug}/">{e(data["label"])}</a>' for slug, data in CATEGORIES.items())
+    return f'''<footer class="site-footer">
   <div class="site-footer__inner">
-    <a class="footer-wordmark" href="/">CARBONE <em>Notes</em></a>
-    <p>Independent editorial work within the CARBONE studio ecosystem.</p>
-    <nav aria-label="Footer navigation"><a href="/archive/">Archive</a><a href="/about/">About</a><a href="/feed.xml">RSS</a><a href="https://carbone-tech.online/" rel="noopener noreferrer">CARBONE Studio ↗</a></nav>
-    <small>© <span>2026</span> CARBONE Notes · Technology / Security / Science / Health</small>
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a class="footer-wordmark" href="/">CARBONE <em>Notes</em></a>
+        <p>Carefully sourced writing on technology, cybersecurity, science, and health.</p>
+      </div>
+      <div class="site-footer__col"><p>Subjects</p><nav aria-label="Subjects">{subjects}</nav></div>
+      <div class="site-footer__col"><p>Publication</p><nav aria-label="Footer navigation"><a href="/archive/">Archive</a><a href="/about/">About</a><a href="/feed.xml">RSS</a><a href="https://carbone-tech.online/" rel="noopener noreferrer">CARBONE Studio <span aria-hidden="true">→</span></a></nav></div>
+    </div>
+    <div class="site-footer__bottom"><span>© 2026 CARBONE Notes</span><span>An editorial publication of the CARBONE studio.</span></div>
   </div>
 </footer>
 <script src="/assets/js/archive-core.js" defer></script>'''
@@ -316,15 +338,30 @@ def shell(title: str, description: str, path: str, content: str, active: str = "
 
 def article_list(articles: list[dict], empty_title: str = "Nothing published here yet", empty_copy: str = "The archive will grow as articles are reviewed and published.") -> str:
     if not articles:
-        return f'''<div class="empty-state"><span class="empty-state__rule" aria-hidden="true"></span><p class="eyebrow">No articles yet</p><h3>{e(empty_title)}</h3><p>{e(empty_copy)}</p><a class="text-link" href="/about/">Read our editorial standards <span aria-hidden="true">↗</span></a></div>'''
-    cards = []
+        return f'''<div class="empty-state"><h3>{e(empty_title)}</h3><p>{e(empty_copy)}</p><a class="text-link" href="/about/">Read our editorial standards <span aria-hidden="true">→</span></a></div>'''
+    rows = []
     for article in articles:
-        cards.append(f'''<article class="article-row">
-  <div class="article-row__meta"><a class="category-label" href="/{e(article['category'])}/">{e(article['category_label'])}</a><time datetime="{e(article['published_at'])}">{e(article['date_label'])}</time></div>
+        rows.append(f'''<article class="article-row">
+  <div class="article-row__meta"><a class="category-label" href="/{e(article['category'])}/">{e(article['category_label'])}</a><time datetime="{e(article['published_at'])}">{e(article['date_label'])}</time><span>{article['reading_time']} min read</span></div>
   <div class="article-row__copy"><h3><a href="{e(article['url_path'])}">{e(article['title'])}</a></h3><p>{e(article['summary'])}</p></div>
-  <div class="article-row__reading">{article['reading_time']} min read <span aria-hidden="true">↗</span></div>
 </article>''')
-    return '<div class="article-list">' + "\n".join(cards) + "</div>"
+    return '<div class="article-list">' + "\n".join(rows) + "</div>"
+
+
+def featured_article(article: dict) -> str:
+    media = ""
+    if article["hero_image"]:
+        media = f'<div class="featured-article__media"><a href="{e(article["url_path"])}" tabindex="-1" aria-hidden="true"><img src="{e(article["hero_image"])}" alt="" loading="eager" decoding="async"></a></div>'
+    layout = "featured-article" if media else "featured-article featured-article--text"
+    return f'''<article class="{layout}">
+  <div>
+    <div class="featured-article__meta"><a class="category-label" href="/{e(article['category'])}/">{e(article['category_label'])}</a><time datetime="{e(article['published_at'])}">{e(article['date_label'])}</time><span>{article['reading_time']} min read</span></div>
+    <h3><a href="{e(article['url_path'])}">{e(article['title'])}</a></h3>
+    <p class="featured-article__summary">{e(article['summary'])}</p>
+    <a class="text-link" href="{e(article['url_path'])}">Read the article <span aria-hidden="true">→</span></a>
+  </div>
+  {media}
+</article>'''
 
 
 def page_jsonld(articles: list[dict]) -> dict:
@@ -340,50 +377,35 @@ def page_jsonld(articles: list[dict]) -> dict:
 
 
 def build_home(articles: list[dict]) -> str:
-    latest = articles[:6]
+    subjects = "".join(f'<a href="/{slug}/">{e(data["label"])}</a>' for slug, data in CATEGORIES.items())
+    if articles:
+        latest_block = featured_article(articles[0])
+        if len(articles) > 1:
+            latest_block += article_list(articles[1:7])
+    else:
+        latest_block = article_list([], "The first notes are being prepared", "No articles have been published yet. New work will appear here after editorial review.")
     content = f'''<section class="home-intro" aria-labelledby="home-title">
-  <div class="home-intro__eyebrow"><span class="eyebrow">CARBONE / Editorial publication</span><span class="issue-mark">Notes <span aria-hidden="true">/</span> 001</span></div>
-  <div class="home-intro__main">
-    <div class="home-intro__copy">
-      <h1 id="home-title">Ideas in motion.<br><em>Systems in perspective.</em></h1>
-      <div class="home-intro__aside"><p>Technology, cybersecurity, science, and health — understood through evidence, context, and the structures behind the headlines.</p><div class="home-intro__actions"><a class="text-link" href="/archive/">Explore the archive <span aria-hidden="true">↗</span></a><a class="text-link" href="/about/">Our editorial approach <span aria-hidden="true">↗</span></a></div></div>
-    </div>
-    <div class="home-intro__visual" role="img" aria-label="Abstract geometric composition inspired by the mineral and crystalline forms of CARBONE">
-      <svg viewBox="0 0 560 430" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <g class="facet facet-dark">
-          <path d="M280 40 430 126 430 300 280 390 130 300 130 126Z"/>
-          <path d="M280 40 356 172 280 214 204 172Z" class="facet-light"/>
-          <path d="M130 126 204 172 204 292 130 300Z"/>
-          <path d="M430 126 356 172 356 292 430 300Z" class="facet-primary"/>
-        </g>
-        <g class="facet">
-          <path d="M204 172 280 214 280 390 204 292Z" class="facet-primary"/>
-          <path d="M356 172 280 214 280 390 356 292Z" class="facet-light"/>
-          <path d="M280 214 356 172 356 292 280 390Z" class="facet-dark"/>
-        </g>
-        <path class="facet-accent" d="m356 172 16-9v112l-16 17z"/>
-        <path d="M280 18v404M108 215h344" stroke="currentColor" stroke-opacity=".24" stroke-dasharray="3 8" fill="none"/>
-        <g fill="currentColor" font-family="monospace" font-size="9" letter-spacing="2">
-          <text x="34" y="40">C / FORM STUDY</text><text x="416" y="405">STRUCTURE 01</text>
-        </g>
-      </svg>
-    </div>
-  </div>
-  <div class="home-intro__bottom"><span>Clarity through context.</span><span>Four fields. One editorial standard.</span></div>
+  <h1 id="home-title">Ideas in motion.<br><em>Systems in perspective.</em></h1>
+  <p class="home-intro__lede">CARBONE Notes is a publication about technology, cybersecurity, science, and health — understood through evidence, context, and the structures behind the headlines.</p>
+  <div class="home-intro__actions"><a class="text-link" href="/archive/">Explore the archive <span aria-hidden="true">→</span></a><a class="text-link" href="/about/">Our editorial approach <span aria-hidden="true">→</span></a></div>
 </section>
-<section class="category-strip" aria-label="Explore subjects"><div class="section-label">Explore by subject</div><div class="category-links">{''.join(f'<a href="/{slug}/"><span>{e(data["label"])}</span><span aria-hidden="true">{list(CATEGORIES).index(slug) + 1:02d}</span></a>' for slug, data in CATEGORIES.items())}</div></section>
-<section class="latest-section" aria-labelledby="latest-title"><div class="section-heading"><div><p class="eyebrow">Latest / 01</p><h2 id="latest-title">Recent notes</h2></div><a class="text-link" href="/archive/">Browse the archive <span aria-hidden="true">↗</span></a></div>
-{article_list(latest, "The first notes are being prepared", "No articles have been published yet. New work will appear here after editorial review.")}
+<nav class="subjects" aria-label="Explore by subject"><span class="subjects__label">Subjects</span>{subjects}</nav>
+<section class="latest-section" aria-labelledby="latest-title">
+  <div class="section-heading"><h2 id="latest-title">Recent notes</h2><a class="text-link" href="/archive/">Browse the archive <span aria-hidden="true">→</span></a></div>
+  {latest_block}
 </section>
-<section class="home-about"><p class="eyebrow">The editorial principle</p><p>Go beyond the surface. Read the evidence, the systems, and the human consequences behind the signal.</p><a class="text-link" href="/about/">How we work <span aria-hidden="true">↗</span></a></section>'''
+<section class="home-about">
+  <div><p class="eyebrow">The editorial principle</p><p class="home-about__statement">Go beyond the surface: the evidence, the systems, and the human consequences behind the signal.</p></div>
+  <a class="text-link" href="/about/">How we work <span aria-hidden="true">→</span></a>
+</section>'''
     return shell("CARBONE Notes — Ideas in motion, systems in perspective", SITE_DESCRIPTION, "/", content, json_ld=page_jsonld(articles))
 
 
 def build_archive(articles: list[dict]) -> str:
-    content = f'''<section class="page-intro"><p class="eyebrow">The reading room</p><h1>The <em>archive.</em></h1><p>Find a note by subject or search for a question, a technology, or an idea.</p></section>
+    content = f'''<section class="page-intro"><h1>The <em>archive</em></h1><p>Find a note by subject or search for a question, a technology, or an idea.</p></section>
 <section class="archive-controls" data-archive aria-label="Search and filter the archive">
-  <div class="archive-controls__search"><label for="archive-search">Search the archive</label><input id="archive-search" type="search" name="q" placeholder="Search titles and summaries" autocomplete="off"></div>
-  <div class="archive-controls__filters"><div><label for="archive-category">Subject</label><select id="archive-category"><option value="all">All subjects</option>{''.join(f'<option value="{slug}">{e(data["label"])}</option>' for slug, data in CATEGORIES.items())}</select></div><div><label for="archive-sort">Order</label><select id="archive-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div></div>
+  <div class="archive-controls__bar"><div class="archive-controls__search"><label for="archive-search">Search the archive</label><input id="archive-search" type="search" name="q" placeholder="Search titles and summaries" autocomplete="off"></div>
+  <div class="archive-controls__filters"><div><label for="archive-category">Subject</label><select id="archive-category"><option value="all">All subjects</option>{''.join(f'<option value="{slug}">{e(data["label"])}</option>' for slug, data in CATEGORIES.items())}</select></div><div><label for="archive-sort">Order</label><select id="archive-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div></div></div>
   <p class="archive-count" data-archive-count aria-live="polite">{len(articles)} {"articles" if len(articles) != 1 else "article"}</p>
   <div class="archive-results" data-archive-results>{article_list(articles, "The archive is taking shape", "There are no published notes yet. Check back when the first article is ready.")}</div>
   <p class="archive-no-results" data-archive-empty hidden>No notes match this search. Try another term or clear the subject filter.</p>
@@ -395,18 +417,18 @@ def build_archive(articles: list[dict]) -> str:
 def build_category(slug: str, articles: list[dict]) -> str:
     category = CATEGORIES[slug]
     selected = [article for article in articles if article["category"] == slug]
-    content = f'''<section class="page-intro page-intro--category"><p class="eyebrow">Subject / {list(CATEGORIES).index(slug) + 1:02d}</p><h1>{e(category['label'])}<em>.</em></h1><p>{e(category['description'])}</p></section>
-<section class="category-articles" aria-labelledby="category-list-title"><div class="section-heading"><div><p class="eyebrow">Collected writing</p><h2 id="category-list-title">{len(selected)} {"note" if len(selected) == 1 else "notes"}</h2></div><a class="text-link" href="/archive/">All subjects <span aria-hidden="true">↗</span></a></div>{article_list(selected, f"No {category['label'].lower()} notes yet", "This subject will appear here when an article is ready for publication.")}</section>'''
+    content = f'''<section class="page-intro page-intro--category"><h1>{e(category['label'])}</h1><p>{e(category['description'])}</p></section>
+<section class="category-articles" aria-labelledby="category-list-title"><div class="section-heading"><h2 id="category-list-title">{len(selected)} {"note" if len(selected) == 1 else "notes"}</h2><a class="text-link" href="/archive/">All subjects <span aria-hidden="true">→</span></a></div>{article_list(selected, f"No {category['label'].lower()} notes yet", "This subject will appear here when an article is ready for publication.")}</section>'''
     jsonld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": category["label"] + " — CARBONE Notes", "url": SITE_URL + f"/{slug}/", "description": category["description"], "isPartOf": SITE_URL + "/"}
     return shell(f"{category['label']} — CARBONE Notes", category["description"], f"/{slug}/", content, slug, json_ld=jsonld)
 
 
 def build_about() -> str:
-    content = '''<section class="page-intro page-intro--about"><p class="eyebrow">About the publication</p><h1>Clarity is a form of <em>care.</em></h1><p>CARBONE Notes is an independent editorial publication for readers who want more than the headline.</p></section>
+    content = '''<section class="page-intro page-intro--about"><p class="eyebrow">About the publication</p><h1>Clarity is a form of <em>care</em></h1><p>CARBONE Notes is an independent editorial publication for readers who want more than the headline.</p></section>
 <section class="about-grid"><div class="about-grid__label"><p class="eyebrow">Our mission</p></div><div class="about-grid__copy"><h2>Understand the story behind the signal.</h2><p>We examine the technologies, scientific work, security questions, and health systems that shape daily life. Our aim is to make complex subjects legible without flattening their nuance.</p></div>
-<div class="about-grid__label"><p class="eyebrow">Our fields</p></div><div class="about-grid__copy"><div class="about-fields"><a href="/technology/">Technology <span>01</span></a><a href="/cybersecurity/">Cybersecurity <span>02</span></a><a href="/science/">Science <span>03</span></a><a href="/health/">Health <span>04</span></a></div></div>
-<div class="about-grid__label"><p class="eyebrow">Our principles</p></div><div class="about-grid__copy"><h2>Evidence before certainty.</h2><p>We identify our sources, distinguish fact from interpretation, explain uncertainty, and correct material errors. We do not publish invented sources, quotations, or claims.</p><a class="text-link" href="/archive/">Read the publication <span aria-hidden="true">↗</span></a></div>
-<div class="about-grid__label"><p class="eyebrow">Our place</p></div><div class="about-grid__copy"><h2>One CARBONE identity. An editorial point of view.</h2><p>CARBONE Notes shares the visual language of the CARBONE studio while keeping its own editorial purpose, source standards, and reader-first approach. It is a publication — not a product catalogue or a sales channel.</p><a class="text-link" href="https://carbone-tech.online/" rel="noopener noreferrer">Visit CARBONE <span aria-hidden="true">↗</span></a></div></section>'''
+<div class="about-grid__label"><p class="eyebrow">Our fields</p></div><div class="about-grid__copy"><div class="about-fields"><a href="/technology/">Technology</a><a href="/cybersecurity/">Cybersecurity</a><a href="/science/">Science</a><a href="/health/">Health</a></div></div>
+<div class="about-grid__label"><p class="eyebrow">Our principles</p></div><div class="about-grid__copy"><h2>Evidence before certainty.</h2><p>We identify our sources, distinguish fact from interpretation, explain uncertainty, and correct material errors. We do not publish invented sources, quotations, or claims.</p><a class="text-link" href="/archive/">Read the publication <span aria-hidden="true">→</span></a></div>
+<div class="about-grid__label"><p class="eyebrow">Our place</p></div><div class="about-grid__copy"><h2>One CARBONE identity. An editorial point of view.</h2><p>CARBONE Notes shares the visual language of the CARBONE studio while keeping its own editorial purpose, source standards, and reader-first approach. It is a publication — not a product catalogue or a sales channel.</p><a class="text-link" href="https://carbone-tech.online/" rel="noopener noreferrer">Visit CARBONE <span aria-hidden="true">→</span></a></div></section>'''
     jsonld = {"@context": "https://schema.org", "@type": "AboutPage", "name": "About CARBONE Notes", "url": SITE_URL + "/about/", "isPartOf": SITE_URL + "/"}
     return shell("About — CARBONE Notes", "The mission, subject areas, and editorial principles of CARBONE Notes.", "/about/", content, "about", json_ld=jsonld)
 
@@ -414,16 +436,21 @@ def build_about() -> str:
 def build_article(article: dict, all_articles: list[dict]) -> str:
     meta = {"@context": "https://schema.org", "@type": "Article", "headline": article["title"], "description": article["summary"], "datePublished": article["published_at"], "dateModified": article["updated_at"] or article["published_at"], "author": {"@type": "Organization", "name": article["author"]}, "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL + "/"}, "mainEntityOfPage": SITE_URL + article["url_path"], "articleSection": article["category_label"], "wordCount": article["word_count"]}
     hero = f'<figure class="article-hero"><img src="{e(article["hero_image"])}" alt="{e(article["hero_image_alt"])}" loading="eager" decoding="async"><figcaption>{e(article["hero_image_alt"])}</figcaption></figure>' if article["hero_image"] else ""
-    sources = "".join(f'<li><a href="{e(source["url"])}" rel="noopener noreferrer">{e(source["title"])} <span aria-hidden="true">↗</span></a></li>' for source in article["sources"])
+    sources = "".join(f'<li><a href="{e(source["url"])}" rel="noopener noreferrer">{e(source["title"])} <span aria-hidden="true">→</span></a></li>' for source in article["sources"])
     related = [item for item in all_articles if item["slug"] != article["slug"] and item["category"] == article["category"]][:3]
-    related_block = f'<section class="related-reading"><p class="eyebrow">Continue reading</p><h2>More in {e(article["category_label"])}</h2>{article_list(related)}</section>' if related else ""
+    related_block = f'<section class="related-reading"><h2>More in {e(article["category_label"])}</h2>{article_list(related)}</section>' if related else ""
+    toc_block = ""
+    if len(article["toc"]) >= 3:
+        items = "".join(f'<li><a href="#{e(item["id"])}">{e(item["label"])}</a></li>' for item in article["toc"])
+        toc_block = f'<nav class="article-toc" aria-label="In this article"><p>In this article</p><ol>{items}</ol></nav>'
     content = f'''<div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
 <article class="article-page" data-article-reading>
   <header class="article-header"><a class="category-label" href="/{e(article['category'])}/">{e(article['category_label'])}</a><h1>{e(article['title'])}</h1><p class="article-deck">{e(article['summary'])}</p>
-  <div class="article-byline"><span>By {e(article['author'])}</span><span><time datetime="{e(article['published_at'])}">{e(article['date_label'])}</time> · {article['reading_time']} min read</span></div></header>
+  <div class="article-byline"><span>By <strong>{e(article['author'])}</strong></span><span><time datetime="{e(article['published_at'])}">{e(article['date_label'])}</time> · {article['reading_time']} min read</span></div></header>
   {hero}
-  <div class="article-layout"><div class="article-body">{article['body_html']}</div><aside class="article-aside"><p class="eyebrow">In this note</p><p>{e(article['category_label'])}</p><a class="text-link" href="/archive/">Back to the archive <span aria-hidden="true">↗</span></a></aside></div>
-  <section class="article-sources"><p class="eyebrow">Sources & further reading</p><ol>{sources}</ol></section>
+  {toc_block}
+  <div class="article-body">{article['body_html']}</div>
+  <section class="article-sources"><h2>Sources and further reading</h2><ol>{sources}</ol></section>
   {related_block}
 </article>'''
     return shell(f"{article['title']} — CARBONE Notes", article["summary"], article["url_path"], content, article["category"], "article", meta, ("/assets/js/reading.js",))
@@ -509,3 +536,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
