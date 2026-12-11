@@ -82,9 +82,13 @@ img { max-width: 100%; }
 }
 .wordmark__mark img {
   display: block;
-  width: 22px;
-  height: 22px;
-  transform: translateY(4px);
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  transform: translateY(5px);
+}
+:root[data-theme="dark"] .wordmark__mark img {
+  filter: brightness(0) invert(1);
 }
 .wordmark__name em, .footer-wordmark em {
   color: var(--accent);

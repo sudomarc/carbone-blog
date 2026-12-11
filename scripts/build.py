@@ -269,7 +269,7 @@ def head(title: str, description: str, path: str, kind: str = "website", json_ld
   <title>{e(title)}</title>
   <meta name="description" content="{e(description)}">
   <link rel="canonical" href="{e(canonical)}">
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/carbone-mark.svg">
   <link rel="alternate" type="application/rss+xml" title="CARBONE Notes RSS" href="/feed.xml">
   <meta property="og:site_name" content="CARBONE Notes">
   <meta property="og:type" content="{e(kind)}">
@@ -299,7 +299,7 @@ def header(active: str = "") -> str:
     return f'''<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="wordmark" href="/" aria-label="CARBONE Notes home"><span class="wordmark__mark"><img src="/assets/brand/favicon.svg" alt=""></span><span class="wordmark__name">CARBONE <em>Notes</em></span></a>
+    <a class="wordmark" href="/" aria-label="CARBONE Notes home"><span class="wordmark__mark"><img src="/assets/brand/carbone-mark.svg" alt=""></span><span class="wordmark__name">CARBONE <em>Notes</em></span></a>
     <nav class="desktop-nav" aria-label="Publication navigation">{links}<a class="brand-nav-link" href="https://carbone-tech.online/" rel="noopener noreferrer">CARBONE Studio ↗</a></nav>
     <div class="header-tools"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" aria-pressed="false"><span aria-hidden="true" class="theme-toggle__icon">◐</span><span class="theme-toggle__label">Theme</span></button>
       <details class="mobile-nav"><summary>Menu <span aria-hidden="true">＋</span></summary><nav aria-label="Mobile navigation">{links}<a href="https://carbone-tech.online/" rel="noopener noreferrer">CARBONE Studio ↗</a></nav></details>
