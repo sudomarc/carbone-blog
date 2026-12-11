@@ -12,7 +12,7 @@
     const used = new Set();
     headings.forEach((heading, index) => {
       const base = (heading.textContent || "section").toLowerCase()
-        .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section";
       let id = base, suffix = 2;
       while (used.has(id) || document.getElementById(id)) id = base + "-" + suffix++;
