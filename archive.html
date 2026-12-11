@@ -42,13 +42,22 @@
     <p class="section-kicker">Carbone Notes / Archive</p><h1>A record of what moves.</h1>
     <p>Every published note, kept in one place. Search by subject, title or date, or follow a topic through the archive.</p>
   </section>
-  <div class="archive-controls">
-    <div class="archive-search-wrap">
-      <label for="archive-search">Search the archive</label>
-      <input class="archive-search" id="archive-search" type="search" placeholder="Search notes, subjects and topics…" autocomplete="off">
-      <p class="archive-filter-note" id="archive-filter-note">Search by title, subject or excerpt.</p>
+  <div class="archive-toolbar">
+    <div class="archive-filter-group" role="group" aria-label="Filter archive by topic">
+      <button class="archive-filter is-active" type="button" data-topic-filter="" aria-pressed="true">All notes</button>
+      <button class="archive-filter" type="button" data-topic-filter="technology" aria-pressed="false">Technology</button>
+      <button class="archive-filter" type="button" data-topic-filter="cybersecurity" aria-pressed="false">Cybersecurity</button>
+      <button class="archive-filter" type="button" data-topic-filter="science" aria-pressed="false">Science</button>
+      <button class="archive-filter" type="button" data-topic-filter="health" aria-pressed="false">Health</button>
     </div>
-    <p class="archive-count" id="archive-count" aria-live="polite"></p>
+    <div class="archive-controls">
+      <div class="archive-search-wrap">
+        <label for="archive-search">Search the archive</label>
+        <input class="archive-search" id="archive-search" type="search" placeholder="Search titles, subjects and topics…" autocomplete="off">
+        <p class="archive-filter-note" id="archive-filter-note">Search by title, subject or excerpt.</p>
+      </div>
+      <p class="archive-count" id="archive-count" aria-live="polite"></p>
+    </div>
   </div>
   <section class="archive-year" aria-labelledby="archive-year-title">
     <div class="archive-year-head"><h2 id="archive-year-title">2026</h2><span class="section-index">CARBONE NOTES / INDEX</span></div>
@@ -128,26 +137,46 @@
   const count=document.getElementById("archive-count");
   const note=document.getElementById("archive-filter-note");
   const empty=document.getElementById("archive-empty");
+  const filters=Array.from(document.querySelectorAll("[data-topic-filter]"));
   if(!input||!list||!count||!note||!empty)return;
   const items=Array.from(list.querySelectorAll("li"));
-  const params=new URLSearchParams(window.location.search);
-  const requestedTopic=(params.get("topic")||"").toLowerCase();
   const topics=["technology","cybersecurity","health","science"];
-  const topic=topics.includes(requestedTopic)?requestedTopic:"";
   const labels={technology:"Technology",cybersecurity:"Cybersecurity",health:"Health",science:"Science"};
   const normalize=value=>value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  function readTopic(){
+    const requested=(new URLSearchParams(window.location.search).get("topic")||"").toLowerCase();
+    return topics.includes(requested)?requested:"";
+  }
+  let activeTopic=readTopic();
+  function syncFilterButtons(){
+    filters.forEach(button=>{
+      const active=button.dataset.topicFilter===activeTopic;
+      button.classList.toggle("is-active",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
+  }
   function filter(){
     const query=normalize(input.value.trim());let visible=0;
     items.forEach(item=>{
       const category=item.querySelector(".archive-cat");
       const categoryText=category?normalize(category.textContent):"";
-      const matches=(!query||normalize(item.textContent).includes(query))&&(!topic||categoryText===topic);
+      const matches=(!query||normalize(item.textContent).includes(query))&&(!activeTopic||categoryText===activeTopic);
       item.hidden=!matches;if(matches)visible++;
     });
-    count.textContent=visible+(visible===1?" note visible":" notes visible");
+    count.textContent=visible+(visible===1?" note":" notes")+" of "+items.length;
     empty.hidden=visible!==0;
-    note.textContent=topic?"Topic: "+labels[topic]+" · Clear the filter by returning to the full archive.":"Search by title, subject or excerpt.";
+    note.textContent=activeTopic?"Showing the "+labels[activeTopic]+" desk.":"Search titles, dates and topics, or choose an editorial desk.";
+    syncFilterButtons();
   }
-  input.addEventListener("input",filter);filter();
+  filters.forEach(button=>button.addEventListener("click",()=>{
+    activeTopic=button.dataset.topicFilter||"";
+    const url=new URL(window.location.href);
+    if(activeTopic)url.searchParams.set("topic",activeTopic);else url.searchParams.delete("topic");
+    window.history.pushState({}, "", url.pathname+url.search+url.hash);
+    filter();
+  }));
+  window.addEventListener("popstate",()=>{activeTopic=readTopic();filter()});
+  input.addEventListener("input",filter);
+  filter();
 })();
 </script></body></html>
