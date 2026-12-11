@@ -134,11 +134,13 @@ def main() -> None:
     if not reading_path.exists():
         fail("js/reading.js is missing")
     reading_text = reading_path.read_text(encoding="utf-8")
-    related_match = re.search(r"const RELATED_NOTES = (\\{.*?\\n  \\});", reading_text, re.S)
-    if not related_match:
+    related_start = reading_text.find("const RELATED_NOTES = ")
+    related_open = reading_text.find("{", related_start)
+    related_end = reading_text.find("\\n  };", related_open)
+    if related_start < 0 or related_open < 0 or related_end < 0:
         fail("js/reading.js: curated related-reading map is missing")
     try:
-        related_map = json.loads(related_match.group(1))
+        related_map = json.loads(reading_text[related_open:related_end + 2])
     except json.JSONDecodeError as exc:
         fail(f"js/reading.js: related-reading map is invalid JSON: {exc}")
     for slug, related_slugs in related_map.items():
