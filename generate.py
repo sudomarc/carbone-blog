@@ -458,7 +458,9 @@ def nvidia_nim_call(api_key: str, model: str, prompt: str) -> str:
             detail = str(error_payload.get("detail") or error_payload.get("message") or error_payload.get("title") or "")
         except (ValueError, AttributeError):
             detail = ""
-        detail = re.sub(r"https?://\\S+", "[provider URL redacted]", detail).replace(api_key, "[REDACTED]")
+        detail = detail.replace(api_key, "[REDACTED]")
+        if "://" in detail:
+            detail = "provider returned an authorization error"
         hint = (
             " This is consistent with hosted NVIDIA Build accounts missing the "
             "'Public API Endpoints' permission. Confirm the key was created at build.nvidia.com "
@@ -609,7 +611,9 @@ def check_ai_provider_api(api_key: str, provider: str) -> None:
                 detail = str(error_payload.get("detail") or error_payload.get("message") or error_payload.get("title") or "")
             except (ValueError, AttributeError):
                 detail = ""
-            detail = re.sub(r"https?://\\S+", "[provider URL redacted]", detail).replace(api_key, "[REDACTED]")
+            detail = detail.replace(api_key, "[REDACTED]")
+            if "://" in detail:
+                detail = "provider returned an authorization error"
             fail(
                 "CHECK API",
                 "inference_access",
