@@ -53,6 +53,8 @@ def validate_post(path: Path) -> tuple[int, dict]:
         fail(f"{path}: canonical article is missing CARBONE_META")
     if int(meta.get("id", -1)) != number:
         fail(f"{path}: metadata id mismatch")
+    if 'src="../js/reading.js"' not in text:
+        fail(f"{path}: shared article reading script is missing")
     if meta.get("slug") != path.stem:
         fail(f"{path}: slug mismatch")
     if meta.get("category") not in {"technology", "cybersecurity", "health", "science"}:
@@ -106,6 +108,48 @@ def main() -> None:
     rss_urls = {item.findtext("link") for item in items}
     if rss_urls != expected_urls or len(items) != len(expected_urls):
         fail("RSS inventory does not match canonical article inventory")
+    manifest_path = POSTS / "manifest.json"
+    if not manifest_path.exists():
+        fail("posts/manifest.json is missing")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        fail(f"posts/manifest.json is invalid JSON: {exc}")
+    manifest_posts = manifest.get("posts") if isinstance(manifest, dict) else None
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1 or not isinstance(manifest_posts, list):
+        fail("posts/manifest.json has an unsupported schema")
+    manifest_by_slug = {
+        post.get("slug"): post for post in manifest_posts
+        if isinstance(post, dict) and isinstance(post.get("slug"), str)
+    }
+    canonical_by_slug = {meta["slug"]: meta for _, meta in canonical}
+    if len(manifest_by_slug) != len(manifest_posts) or set(manifest_by_slug) != set(canonical_by_slug):
+        fail("article manifest inventory does not match canonical article inventory")
+    for slug, meta in canonical_by_slug.items():
+        entry = manifest_by_slug[slug]
+        for field in ("id", "slug", "title", "excerpt", "category", "published_at"):
+            if entry.get(field) != meta.get(field):
+                fail(f"posts/manifest.json: {slug} has stale {field}")
+    reading_path = ROOT / "js" / "reading.js"
+    if not reading_path.exists():
+        fail("js/reading.js is missing")
+    reading_text = reading_path.read_text(encoding="utf-8")
+    related_start = reading_text.find("const RELATED_NOTES = ")
+    related_open = reading_text.find("{", related_start)
+    related_end = reading_text.find("\n  };", related_open)
+    if related_start < 0 or related_open < 0 or related_end < 0:
+        fail("js/reading.js: curated related-reading map is missing")
+    try:
+        related_map = json.loads(reading_text[related_open:related_end + 4])
+    except json.JSONDecodeError as exc:
+        fail(f"js/reading.js: related-reading map is invalid JSON: {exc}")
+    for slug, related_slugs in related_map.items():
+        if slug not in manifest_by_slug or not isinstance(related_slugs, list):
+            fail(f"js/reading.js: invalid related-reading entry for {slug}")
+        if len(related_slugs) != len(set(related_slugs)) or slug in related_slugs:
+            fail(f"js/reading.js: duplicate or self-referencing recommendations for {slug}")
+        if any(related_slug not in manifest_by_slug for related_slug in related_slugs):
+            fail(f"js/reading.js: {slug} recommends an unknown article")
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     sitemap_urls = {el.findtext("s:loc", namespaces=ns) for el in sitemap.findall("s:url", ns)}
     if not expected_urls.issubset(sitemap_urls):
