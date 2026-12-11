@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="2" fill="#c85b37"/><path d="M43 16a20 20 0 1 0 0 32" fill="none" stroke="#fffaf4" stroke-width="7"/><path d="M39 32h15M52 10v44" stroke="#fffaf4" stroke-width="6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">Carbone Notes mark</title>
+  <path d="M8 5.5h19.5L40 18v24H8z" fill="none" stroke="#202421" stroke-width="2.4" stroke-linejoin="miter"/>
+  <path d="M27.5 5.5V18H40M14 24h20M14 30h20M14 36h11" fill="none" stroke="#202421" stroke-width="2.4" stroke-linecap="square"/>
+</svg>

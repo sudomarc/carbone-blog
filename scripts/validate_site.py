@@ -74,6 +74,14 @@ def validate_post(path: Path) -> tuple[int, dict]:
         fail(f"{path}: canonical URL mismatch")
     if 'href="https://github.com/sudomarc"' not in text:
         fail(f"{path}: missing Sudomarc engineering attribution")
+    if 'src="../img/carbone-notes-wordmark.svg" alt="Carbone Notes"' not in text:
+        fail(f"{path}: missing the editorial wordmark")
+    if 'src="../img/carbone-notes-wordmark-inverse.svg" alt=""' not in text:
+        fail(f"{path}: missing the dark-theme editorial wordmark")
+    if 'href="../archive.html#archive-search"' not in text:
+        fail(f"{path}: missing the archive search shortcut")
+    if "carbone-tech.online/carbone-logo.svg" in text:
+        fail(f"{path}: corporate CARBONE logo must not be used as the publication identity")
     return number, meta
 
 def main() -> None:
@@ -193,6 +201,14 @@ def main() -> None:
         text = path.read_text(encoding="utf-8")
         if 'href="https://github.com/sudomarc"' not in text:
             fail(f"{page}: missing Sudomarc engineering attribution")
+        if 'src="img/carbone-notes-wordmark.svg" alt="Carbone Notes"' not in text:
+            fail(f"{page}: missing the editorial wordmark")
+        if 'src="img/carbone-notes-wordmark-inverse.svg" alt=""' not in text:
+            fail(f"{page}: missing the dark-theme editorial wordmark")
+        if 'href="archive.html#archive-search"' not in text:
+            fail(f"{page}: missing the archive search shortcut")
+        if "carbone-tech.online/carbone-logo.svg" in text:
+            fail(f"{page}: corporate CARBONE logo must not be used as the publication identity")
         if re.search(r"lorem ipsum|placeholder text|TODO", text, re.I):
             fail(f"{page}: placeholder text detected")
         if re.search(r"javascript:|<iframe|<object|<embed|\son\w+\s*=", text, re.I):

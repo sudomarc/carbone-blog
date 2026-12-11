@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 52" role="img" aria-labelledby="title">
+  <title id="title">Carbone Notes</title>
+  <g fill="none" stroke="#f0eee7" stroke-width="2.2" stroke-linejoin="miter" stroke-linecap="square">
+    <path d="M3 4.5h20.5L37 17v30H3z"/>
+    <path d="M23.5 4.5V17H37M9 23h22M9 30h22M9 37h12"/>
+  </g>
+  <g fill="#f0eee7">
+    <text x="49" y="27" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="2.1">CARBONE</text>
+    <text x="50" y="42" font-family="Arial, sans-serif" font-size="8.5" font-weight="600" letter-spacing="3.25">NOTES</text>
+  </g>
+</svg>
