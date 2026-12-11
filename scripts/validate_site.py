@@ -140,7 +140,7 @@ def main() -> None:
     if related_start < 0 or related_open < 0 or related_end < 0:
         fail("js/reading.js: curated related-reading map is missing")
     try:
-        related_map = json.loads(reading_text[related_open:related_end + 2])
+        related_map = json.loads(reading_text[related_open:related_end + 4])
     except json.JSONDecodeError as exc:
         fail(f"js/reading.js: related-reading map is invalid JSON: {exc}")
     for slug, related_slugs in related_map.items():
