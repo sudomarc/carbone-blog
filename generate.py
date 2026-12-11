@@ -819,12 +819,6 @@ def update_index(posts: list[dict[str, Any]]) -> None:
     text, count = marker.subn(replacement, text, count=1)
     if count != 1:
         fail("UPDATE INDEX", "template", "post list not found")
-    featured = posts[0]
-    text = re.sub(r'<div class="featured-visual">.*?</div>', f'<div class="featured-visual"><img src="{html.escape(featured["image"], quote=True)}" alt="{html.escape(featured["image_alt"], quote=True)}" width="1200" height="675" fetchpriority="high"></div>', text, count=1, flags=re.S)
-    text = re.sub(r'<div class="meta-line">.*?</div>', f'<div class="meta-line"><span class="category">{featured["category"].title()}</span><span class="meta-sep" aria-hidden="true"></span><time datetime="{featured["published_at"]}">{display_date(featured["published_at"])}</time></div>', text, count=1, flags=re.S)
-    text = re.sub(r'<h2 id="featured-title">.*?</h2>', f'<h2 id="featured-title">{html.escape(featured["title"])}</h2>', text, count=1, flags=re.S)
-    text = re.sub(r'<p class="featured-excerpt">.*?</p>', f'<p class="featured-excerpt">{html.escape(featured["excerpt"])}</p>', text, count=1, flags=re.S)
-    text = re.sub(r'<a class="read-link" href="posts/post-\d+\.html">.*?</a>', f'<a class="read-link" href="posts/{featured["slug"]}.html">Read the note →</a>', text, count=1, flags=re.S)
     path.write_text(text, encoding="utf-8")
 
 
