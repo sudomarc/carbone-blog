@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse
 import requests
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -182,6 +182,77 @@ def title_is_duplicate(title: str, posts: list[dict[str, Any]], window_days: int
     return any((now - parse_iso(p["published_at"])).days <= window_days and similar_title(title, p["title"]) for p in posts)
 
 
+def normalize_source_url(url: str) -> str:
+    """Normalize source URLs so tracking parameters cannot bypass duplicate checks."""
+    parsed = urlparse(html.unescape(url.strip()))
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return ""
+    tracking = {"fbclid", "gclid", "mc_cid", "mc_eid", "ref", "source"}
+    query = [
+        (key, value) for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+        if not key.lower().startswith("utm_") and key.lower() not in tracking
+    ]
+    return parsed._replace(
+        scheme=parsed.scheme.lower(),
+        netloc=parsed.netloc.lower(),
+        query=urlencode(query, doseq=True),
+        fragment="",
+    ).geturl()
+
+
+def published_source_urls(posts: list[dict[str, Any]]) -> set[str]:
+    """Collect source links already used by canonical Carbone Notes articles."""
+    used: set[str] = set()
+    for post in posts:
+        slug = str(post.get("slug", "")).strip()
+        if not slug:
+            continue
+        path = POSTS_DIR / f"{slug}.html"
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for tag in re.findall(r"<a\\b[^>]*>", text, re.I):
+            if not re.search(r'class=["\\'][^"\\']*\\bsource-link\\b', tag, re.I):
+                continue
+            href = re.search(r'href=["\\']([^"\\']+)', tag, re.I)
+            if href:
+                normalized = normalize_source_url(href.group(1))
+                if normalized:
+                    used.add(normalized)
+    return used
+
+
+def filter_unpublished_sources(
+    articles: list[dict[str, str]], posts: list[dict[str, Any]]
+) -> list[dict[str, str]]:
+    """Exclude news sources already cited by an existing canonical article."""
+    used = published_source_urls(posts)
+    candidates = [
+        article for article in articles
+        if normalize_source_url(article.get("url", "")) not in used
+    ]
+    removed = len(articles) - len(candidates)
+    if removed:
+        log("SOURCE FILTER", f"excluded {removed} previously published source(s)")
+    if not candidates:
+        fail("SOURCE FETCH", "no_unique_sources", "NewsAPI returned no sources that have not already been published")
+    return candidates
+
+
+def enforce_daily_publication_limit(
+    posts: list[dict[str, Any]], now: datetime | None = None, limit: int = 3
+) -> None:
+    """Prevent manual retries or overlapping schedules from exceeding three posts per UTC day."""
+    current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    count = sum(1 for post in posts if parse_iso(post["published_at"]).date() == current.date())
+    if count >= limit:
+        fail(
+            "PUBLISH",
+            "daily_limit",
+            f"daily publishing limit reached ({count}/{limit} articles on {current.date().isoformat()} UTC)",
+        )
+
+
 def validate_html_body(body: str) -> None:
     lowered = body.lower()
     if any(x in lowered for x in ("<script", "<iframe", "<object", "<embed", "javascript:", "data:text/html", "onerror=", "onclick=")):
@@ -243,10 +314,12 @@ def parse_llm_output(raw: str) -> dict[str, Any]:
 
 
 def fetch_latest_news(api_key: str) -> list[dict[str, str]]:
-    topic = os.environ.get("CARBONE_TOPIC", "").strip().lower() or CATEGORIES[datetime.now(timezone.utc).day % len(CATEGORIES)]
+    now = datetime.now(timezone.utc)
+    slot = 0 if now.hour < 11 else 1 if now.hour < 16 else 2
+    topic = os.environ.get("CARBONE_TOPIC", "").strip().lower() or CATEGORIES[(now.timetuple().tm_yday + slot) % len(CATEGORIES)]
     if topic not in CATEGORIES:
         topic = "technology"
-    response = requests.get("https://newsapi.org/v2/everything", params={"q": topic, "language": "en", "sortBy": "publishedAt", "pageSize": 8, "apiKey": api_key}, timeout=15)
+    response = requests.get("https://newsapi.org/v2/everything", params={"q": topic, "language": "en", "sortBy": "publishedAt", "pageSize": 25, "apiKey": api_key}, timeout=15)
     log("SOURCE STATUS", str(response.status_code))
     if response.status_code != 200:
         fail("SOURCE FETCH", "http", f"NewsAPI returned HTTP {response.status_code}")
@@ -377,8 +450,25 @@ def nvidia_nim_call(api_key: str, model: str, prompt: str) -> str:
     )
     log("GENERATION", f"provider=nvidia model={model} status={response.status_code}")
 
-    if response.status_code in {401, 403}:
-        fail("GENERATION", "authentication", f"NVIDIA NIM returned HTTP {response.status_code}")
+    if response.status_code == 401:
+        fail("GENERATION", "authentication", "NVIDIA NIM rejected NVIDIA_API_KEY (HTTP 401)")
+    if response.status_code == 403:
+        try:
+            error_payload = response.json()
+            detail = str(error_payload.get("detail") or error_payload.get("message") or error_payload.get("title") or "")
+        except (ValueError, AttributeError):
+            detail = ""
+        detail = re.sub(r"https?://\\S+", "[provider URL redacted]", detail).replace(api_key, "[REDACTED]")
+        hint = (
+            " This is consistent with hosted NVIDIA Build accounts missing the "
+            "'Public API Endpoints' permission. Confirm the key was created at build.nvidia.com "
+            "with that permission; if it is unavailable in the key-creation options, contact NVIDIA support."
+        )
+        fail(
+            "GENERATION",
+            "inference_access",
+            f"NVIDIA NIM denied hosted inference (HTTP 403){': ' + detail[:120] if detail else ''}.{hint}",
+        )
     if response.status_code != 200:
         try:
             error_payload = response.json().get("error", {})
@@ -496,7 +586,46 @@ def check_ai_provider_api(api_key: str, provider: str) -> None:
                 )
                 NVIDIA_MODEL = chosen_model
 
-        log("CHECK API", f"{provider_name} key accepted; model={NVIDIA_MODEL}")
+        log("CHECK API", f"{provider_name} model listed; checking hosted inference permission")
+        probe = requests.post(
+            f"{base_url}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": NVIDIA_MODEL,
+                "messages": [{"role": "user", "content": "Reply with OK."}],
+                "max_tokens": 32,
+                "chat_template_kwargs": {"enable_thinking": False},
+            },
+            timeout=45,
+        )
+        if probe.status_code == 401:
+            fail("CHECK API", "authentication", f"{provider_name} rejected the key during inference (HTTP 401)")
+        if probe.status_code == 403:
+            try:
+                error_payload = probe.json()
+                detail = str(error_payload.get("detail") or error_payload.get("message") or error_payload.get("title") or "")
+            except (ValueError, AttributeError):
+                detail = ""
+            detail = re.sub(r"https?://\\S+", "[provider URL redacted]", detail).replace(api_key, "[REDACTED]")
+            fail(
+                "CHECK API",
+                "inference_access",
+                f"{provider_name} denied hosted inference (HTTP 403){': ' + detail[:120] if detail else ''}. "
+                "This is consistent with a missing 'Public API Endpoints' permission on a hosted NVIDIA Build key. "
+                "Confirm that the key was created at build.nvidia.com with that permission, or contact NVIDIA support.",
+            )
+        if probe.status_code != 200:
+            fail("CHECK API", "inference", f"{provider_name} inference probe returned HTTP {probe.status_code}")
+        try:
+            answer = probe.json()["choices"][0]["message"].get("content")
+        except (KeyError, IndexError, TypeError, ValueError):
+            answer = None
+        if not isinstance(answer, str) or not answer.strip():
+            fail("CHECK API", "inference", f"{provider_name} inference probe returned no usable answer")
+        log("CHECK API", f"{provider_name} inference permission confirmed; model={NVIDIA_MODEL}")
     else:
         log("CHECK API", f"{provider_name} key accepted")
 
@@ -767,7 +896,8 @@ def main() -> None:
         return
     migrate_legacy_posts()
     recent = canonical_posts()
-    articles = fetch_latest_news(news_key)
+    enforce_daily_publication_limit(recent)
+    articles = filter_unpublished_sources(fetch_latest_news(news_key), recent)
     draft, used_model = generated_post(articles, recent, provider_key, provider)
     published_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     validate_generated_post({**draft, "published_at": published_at})
