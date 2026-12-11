@@ -3,8 +3,8 @@ from __future__ import annotations
 import os
 import unittest
 from datetime import datetime, timezone
-from tempfile import TemporaryDirectory
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import generate
