@@ -84,6 +84,7 @@ button { color: inherit; }
   min-width: 0; color: var(--ink); text-decoration: none;
 }
 .brand-logo { width: 92px; height: 59px; object-fit: contain; flex: 0 0 auto; }
+:root[data-theme="dark"] .brand-logo { filter: brightness(0) invert(1); }
 .brand-divider { width: 1px; height: 26px; background: var(--line-strong); }
 .brand-publication { display: grid; gap: .16rem; line-height: 1; }
 .brand-publication strong {
