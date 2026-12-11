@@ -65,6 +65,8 @@ def validate_post(path: Path) -> tuple[int, dict]:
         fail(f"{path}: invalid published_at")
     if published.tzinfo is None or published > datetime.now(timezone.utc):
         fail(f"{path}: invalid/future publication timestamp")
+    if re.search(r'<meta[^>]+name=["\\']robots["\\'][^>]+content=["\\']noindex', text, re.I):
+        fail(f"{path}: published canonical article must be indexable")
     canonical = f"{SITE_URL}/posts/{path.name}"
     if not re.search(rf'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']{re.escape(canonical)}["\']', text, re.I):
         fail(f"{path}: canonical URL mismatch")
