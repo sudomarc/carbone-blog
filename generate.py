@@ -640,6 +640,7 @@ def render_post(meta: dict[str, Any], body: str, source: dict[str, str]) -> str:
     }
     for key, value in values.items():
         template = template.replace("{{" + key + "}}", value)
+    template = template.replace('<meta name="robots" content="noindex,follow">', '<meta name="robots" content="index,follow">')
     return template.replace("</body>", f'<!-- CARBONE_META {json.dumps(meta, ensure_ascii=False, separators=(",", ":"))} -->\n</body>')
 
 
@@ -656,7 +657,7 @@ def update_index(posts: list[dict[str, Any]]) -> None:
     path = BASE_DIR / "index.html"
     text = path.read_text(encoding="utf-8")
     posts = sorted(posts, key=lambda x: parse_iso(x["published_at"]), reverse=True)
-    rows = [f'<a class="post-row" href="posts/{p["slug"]}.html"><span class="post-number">{p["id"]:02d}</span><div><h3 class="post-title">{html.escape(p["title"])}</h3><p class="post-excerpt">{html.escape(p["excerpt"])}</p></div><span class="post-side"><span class="category">{p["category"].title()}</span><time datetime="{p["published_at"]}">{display_date(p["published_at"])}</time></span></a>' for p in posts]
+    rows = [f'<a class="post-row" href="posts/{p["slug"]}.html"><span class="post-number">{p["id"]:02d}</span><div><h3 class="post-title">{html.escape(p["title"])}</h3><p class="post-excerpt">{html.escape(p["excerpt"])}</p></div><span class="post-side"><span class="category">{p["category"].title()}</span><time datetime="{p["published_at"]}">{display_date(p["published_at"])}</time></span></a>' for p in posts[:6]]
     marker = re.compile(r'<div class="post-list">.*?</div></section>', re.S)
     replacement = '<div class="post-list">\n' + "\n".join(rows) + '\n</div></section>'
     text, count = marker.subn(replacement, text, count=1)
