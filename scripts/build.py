@@ -277,10 +277,10 @@ def head(title: str, description: str, path: str, kind: str = "website", json_ld
 def header(active: str = "") -> str:
     items = [("Archive", "/archive/", "archive"), ("Technology", "/technology/", "technology"), ("Cybersecurity", "/cybersecurity/", "cybersecurity"), ("Science", "/science/", "science"), ("Health", "/health/", "health"), ("About", "/about/", "about")]
     links = "".join(
-        f'<a href="{url}"{(" aria-current=\\"page\\"" if active == key else "")}>{label}</a>'
+        f'<a href="{url}"' + (' aria-current="page"' if active == key else "") + f'>{label}</a>'
         for label, url, key in items
     )
-    return f\'''<a class="skip-link" href="#main">Skip to content</a>
+    return f'''<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="site-header__inner">
     <a class="wordmark" href="/" aria-label="CARBONE Notes home"><span class="wordmark__mark"><img src="/assets/brand/favicon.svg" alt=""></span><span class="wordmark__name">CARBONE <em>Notes</em></span></a>
@@ -289,9 +289,7 @@ def header(active: str = "") -> str:
       <details class="mobile-nav"><summary>Menu <span aria-hidden="true">＋</span></summary><nav aria-label="Mobile navigation">{links}<a href="https://carbone-tech.online/" rel="noopener noreferrer">CARBONE Studio ↗</a></nav></details>
     </div>
   </div>
-</header>\'''
-
-
+</header>'''
 def footer() -> str:
     return '''<footer class="site-footer">
   <div class="site-footer__inner">
@@ -343,7 +341,7 @@ def page_jsonld(articles: list[dict]) -> dict:
 
 def build_home(articles: list[dict]) -> str:
     latest = articles[:6]
-    content = f\'''<section class="home-intro" aria-labelledby="home-title">
+    content = f'''<section class="home-intro" aria-labelledby="home-title">
   <div class="home-intro__eyebrow"><span class="eyebrow">CARBONE / Editorial publication</span><span class="issue-mark">Notes <span aria-hidden="true">/</span> 001</span></div>
   <div class="home-intro__main">
     <div class="home-intro__copy">
@@ -362,7 +360,6 @@ def build_home(articles: list[dict]) -> str:
           <path d="M204 172 280 214 280 390 204 292Z" class="facet-primary"/>
           <path d="M356 172 280 214 280 390 356 292Z" class="facet-light"/>
           <path d="M280 214 356 172 356 292 280 390Z" class="facet-dark"/>
-          <path d="M280 40 356 172 280 214 204 172Z" fill="none"/>
         </g>
         <path class="facet-accent" d="m356 172 16-9v112l-16 17z"/>
         <path d="M280 18v404M108 215h344" stroke="currentColor" stroke-opacity=".24" stroke-dasharray="3 8" fill="none"/>
@@ -378,7 +375,7 @@ def build_home(articles: list[dict]) -> str:
 <section class="latest-section" aria-labelledby="latest-title"><div class="section-heading"><div><p class="eyebrow">Latest / 01</p><h2 id="latest-title">Recent notes</h2></div><a class="text-link" href="/archive/">Browse the archive <span aria-hidden="true">↗</span></a></div>
 {article_list(latest, "The first notes are being prepared", "No articles have been published yet. New work will appear here after editorial review.")}
 </section>
-<section class="home-about"><p class="eyebrow">The editorial principle</p><p>Go beyond the surface. Read the evidence, the systems, and the human consequences behind the signal.</p><a class="text-link" href="/about/">How we work <span aria-hidden="true">↗</span></a></section>\'''
+<section class="home-about"><p class="eyebrow">The editorial principle</p><p>Go beyond the surface. Read the evidence, the systems, and the human consequences behind the signal.</p><a class="text-link" href="/about/">How we work <span aria-hidden="true">↗</span></a></section>'''
     return shell("CARBONE Notes — Ideas in motion, systems in perspective", SITE_DESCRIPTION, "/", content, json_ld=page_jsonld(articles))
 
 
