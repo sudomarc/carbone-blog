@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: carbone-blog
+    runtime: static
+    buildCommand: mkdir -p dist && cp index.html archive.html about.html topics.html google859555ab88913159.html feed.xml sitemap.xml robots.txt dist/ && cp -R css img posts dist/
+    staticPublishPath: ./dist
+    domains:
+      - blog.carbone-tech.online
