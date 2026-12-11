@@ -106,6 +106,28 @@ def main() -> None:
     rss_urls = {item.findtext("link") for item in items}
     if rss_urls != expected_urls or len(items) != len(expected_urls):
         fail("RSS inventory does not match canonical article inventory")
+    manifest_path = POSTS / "manifest.json"
+    if not manifest_path.exists():
+        fail("posts/manifest.json is missing")
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        fail(f"posts/manifest.json is invalid JSON: {exc}")
+    manifest_posts = manifest.get("posts") if isinstance(manifest, dict) else None
+    if manifest.get("schema_version") != 1 or not isinstance(manifest_posts, list):
+        fail("posts/manifest.json has an unsupported schema")
+    manifest_by_slug = {
+        post.get("slug"): post for post in manifest_posts
+        if isinstance(post, dict) and isinstance(post.get("slug"), str)
+    }
+    canonical_by_slug = {meta["slug"]: meta for _, meta in canonical}
+    if len(manifest_by_slug) != len(manifest_posts) or set(manifest_by_slug) != set(canonical_by_slug):
+        fail("article manifest inventory does not match canonical article inventory")
+    for slug, meta in canonical_by_slug.items():
+        entry = manifest_by_slug[slug]
+        for field in ("id", "slug", "title", "excerpt", "category", "published_at"):
+            if entry.get(field) != meta.get(field):
+                fail(f"posts/manifest.json: {slug} has stale {field}")
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     sitemap_urls = {el.findtext("s:loc", namespaces=ns) for el in sitemap.findall("s:url", ns)}
     if not expected_urls.issubset(sitemap_urls):
