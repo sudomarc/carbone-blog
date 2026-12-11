@@ -165,14 +165,14 @@
     });
     count.textContent=visible+(visible===1?" note":" notes")+" of "+items.length;
     empty.hidden=visible!==0;
-    note.textContent=activeTopic?"Showing the "+labels[activeTopic]+" desk.":"Search titles, subjects and topics, or choose an editorial desk.";
+    note.textContent=activeTopic?"Showing the "+labels[activeTopic]+" desk.":"Search titles, dates and topics, or choose an editorial desk.";
     syncFilterButtons();
   }
   filters.forEach(button=>button.addEventListener("click",()=>{
     activeTopic=button.dataset.topicFilter||"";
     const url=new URL(window.location.href);
     if(activeTopic)url.searchParams.set("topic",activeTopic);else url.searchParams.delete("topic");
-    window.history.replaceState({}, "", url.pathname+url.search+url.hash);
+    window.history.pushState({}, "", url.pathname+url.search+url.hash);
     filter();
   }));
   window.addEventListener("popstate",()=>{activeTopic=readTopic();filter()});
