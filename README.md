@@ -9,6 +9,7 @@ A quiet, carefully edited publication about the technologies, scientific ideas, 
 ## What this repository contains
 
 - A responsive publication homepage, archive, four category pages, an About page, and generated article pages.
+- The shared CARBONE studio visual identity: mineral palette, Space Grotesk / Inter typography, crystalline geometry, and consistent light / dark themes.
 - One source of truth for article metadata: TOML front matter in `content/articles/*.md`.
 - Combined archive search, category filtering, and chronological sorting.
 - Light, dark, and system theme modes with a persisted reader preference.

@@ -1,7 +1,7 @@
 # CARBONE Notes — engineering and editorial governance
 
 ## Product identity
-- CARBONE Notes is an independent editorial publication within the CARBONE ecosystem. Keep its voice and visual identity distinct from CARBONE's commercial website.
+- CARBONE Notes is an independent editorial publication within the CARBONE ecosystem. It shares the current CARBONE studio visual identity; its editorial voice, purpose, and reading experience remain distinct.
 - The publication covers Technology, Cybersecurity, Science, and Health.
 - Prefer clarity, source transparency, reading quality, accessibility, and maintainability over feature count.
 
@@ -25,3 +25,5 @@
 - Before merging, run `make test`, `python scripts/build.py --output dist`, `python scripts/validate_site.py dist`, and `git diff --check` (or the CI equivalents).
 - Review the complete diff, generated URL inventory, accessibility basics, and responsive behavior before merging.
 - Report exactly what was tested and distinguish local verification from production deployment verification.
+
+- Follow `docs/design-system.md` for the canonical palette, typography, geometry, and interface treatment. Do not invent a separate visual identity for Notes.

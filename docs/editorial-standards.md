@@ -27,3 +27,7 @@ CARBONE Notes exists to make consequential developments in technology, cybersecu
 ## Corrections
 
 Correct factual errors promptly and record material corrections in the affected article. Preserve the distinction between the original publication date and a later update date.
+
+## Visual identity
+
+CARBONE Notes shares the CARBONE studio design system. Apply the palette, typography, geometric language, and interface rules in [`design-system.md`](design-system.md). The publication remains editorial in tone and purpose; a shared visual identity does not turn it into a sales surface.
