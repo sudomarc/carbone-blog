@@ -308,7 +308,8 @@
 
         section.appendChild(header);
         section.appendChild(grid);
-        articleRoot.insertAdjacentElement("afterend", section);
+        const relatedAnchor = articleRoot.querySelector(".article-layout") || articleRoot;
+        relatedAnchor.insertAdjacentElement("afterend", section);
       })
       .catch(function () {
         // Reading controls remain available even if the optional article index fails.
