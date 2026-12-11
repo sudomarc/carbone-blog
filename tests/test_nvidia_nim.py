@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import os
 import unittest
+from datetime import datetime, timezone
+from tempfile import TemporaryDirectory
+from pathlib import Path
 from unittest.mock import patch
 
 import generate
@@ -205,6 +208,9 @@ class NvidiaNimTests(unittest.TestCase):
                     with patch(
                         "generate.requests.get",
                         return_value=FakeResponse(200, payload),
+                    ), patch(
+                        "generate.requests.post",
+                        return_value=FakeResponse(200, {"choices": [{"message": {"content": "OK"}}]}),
                     ):
                         generate.check_ai_provider_api("nvidia-test-key", "nvidia")
                 self.assertEqual(
@@ -223,6 +229,74 @@ class NvidiaNimTests(unittest.TestCase):
                     ):
                         with self.assertRaisesRegex(RuntimeError, "available models include"):
                             generate.check_ai_provider_api("nvidia-test-key", "nvidia")
+
+    def test_nvidia_inference_403_explains_public_api_endpoint_permission(self) -> None:
+        response = FakeResponse(
+            403,
+            {"status": 403, "title": "Forbidden", "detail": "Authorization failed"},
+        )
+        with patch.object(generate, "NVIDIA_BASE_URL", "https://nim.example/v1"):
+            with patch.dict(os.environ, {"NVIDIA_MAX_TOKENS": "2048"}):
+                with patch("generate.requests.post", return_value=response):
+                    with self.assertRaisesRegex(RuntimeError, "Public API Endpoints") as raised:
+                        generate.nvidia_nim_call("nvidia-test-key", "nvidia/test-model", "test prompt")
+        self.assertNotIn("nvidia-test-key", str(raised.exception))
+
+    def test_check_api_probes_inference_not_only_the_models_catalog(self) -> None:
+        payload = {"data": [{"id": "nvidia/nemotron-3.5-lightning-30b-a3b"}]}
+        with patch.object(generate, "NVIDIA_BASE_URL", "https://nim.example/v1"):
+            with patch.object(generate, "NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"):
+                with patch("generate.requests.get", return_value=FakeResponse(200, payload)):
+                    with patch("generate.requests.post", return_value=FakeResponse(200, {"choices": [{"message": {"content": "OK"}}]})) as post:
+                        generate.check_ai_provider_api("nvidia-test-key", "nvidia")
+        self.assertEqual(post.call_args.args[0], "https://nim.example/v1/chat/completions")
+        self.assertEqual(post.call_args.kwargs["json"]["max_tokens"], 32)
+
+    def test_check_api_reports_missing_inference_permission_before_generation(self) -> None:
+        payload = {"data": [{"id": "nvidia/nemotron-3.5-lightning-30b-a3b"}]}
+        forbidden = FakeResponse(403, {"status": 403, "detail": "Authorization failed"})
+        with patch.object(generate, "NVIDIA_BASE_URL", "https://nim.example/v1"):
+            with patch.object(generate, "NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"):
+                with patch("generate.requests.get", return_value=FakeResponse(200, payload)):
+                    with patch("generate.requests.post", return_value=forbidden):
+                        with self.assertRaisesRegex(RuntimeError, "Public API Endpoints"):
+                            generate.check_ai_provider_api("nvidia-test-key", "nvidia")
+
+    def test_previously_published_source_is_excluded_even_with_tracking_parameters(self) -> None:
+        with TemporaryDirectory() as temporary:
+            posts_dir = Path(temporary)
+            (posts_dir / "post-01.html").write_text(
+                '<a class="source-link" href="https://example.com/story?utm_source=newsletter">',
+                encoding="utf-8",
+            )
+            article = {"title": "New title", "url": "https://example.com/story?utm_campaign=other"}
+            fresh = {"title": "Fresh report", "url": "https://example.org/report"}
+            with patch.object(generate, "POSTS_DIR", posts_dir):
+                result = generate.filter_unpublished_sources(
+                    [article, fresh], [{"slug": "post-01"}]
+                )
+        self.assertEqual(result, [fresh])
+
+    def test_daily_publication_limit_stops_a_fourth_article(self) -> None:
+        posts = [
+            {"published_at": f"2026-12-11T0{hour}:00:00+00:00"}
+            for hour in (8, 13, 18)
+        ]
+        with self.assertRaisesRegex(RuntimeError, "daily publishing limit reached"):
+            generate.enforce_daily_publication_limit(
+                posts,
+                now=datetime(2026, 12, 11, 19, 0, tzinfo=timezone.utc),
+            )
+
+    def test_daily_publication_limit_allows_the_next_day(self) -> None:
+        posts = [
+            {"published_at": f"2026-12-11T0{hour}:00:00+00:00"}
+            for hour in (8, 13, 18)
+        ]
+        generate.enforce_daily_publication_limit(
+            posts,
+            now=datetime(2026, 12, 12, 8, 0, tzinfo=timezone.utc),
+        )
 
     def test_nvidia_is_the_default_provider(self) -> None:
         with patch.dict(os.environ, {"AI_PROVIDER": "nvidia"}):
