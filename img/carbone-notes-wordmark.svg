@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88"><rect x="2" y="2" width="84" height="84" rx="2" fill="#c85b37"/><path d="M58 25a25 25 0 1 0 0 38" fill="none" stroke="#fffaf4" stroke-width="8"/><path d="M52 44h19M72 18v52" stroke="#fffaf4" stroke-width="7"/><text x="108" y="57" fill="#202522" font-family="Georgia,serif" font-size="46" letter-spacing="1">NOTES</text><path d="M109 70h220" stroke="#c85b37" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 52" role="img" aria-labelledby="title">
+  <title id="title">Carbone Notes</title>
+  <g fill="none" stroke="#202421" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 11.5c5.9-2.4 12.7-1.7 20 2.1 7.3-3.8 14.1-4.5 20-2.1v26.3c-7.2-2.5-13.9-1.6-20 2.2-6.1-3.8-12.8-4.7-20-2.2z"/>
+    <path d="M24 13.6v26.1"/>
+    <path d="M8.3 19.4c3.5-1 7.1-.7 10.6.7M8.3 25c3.5-1 7.1-.7 10.6.7M8.3 30.6c3.5-1 7.1-.7 10.6.7"/>
+    <path d="M29.1 20.1c3.5-.8 7-.8 10.6-.1M29.1 25.7c3.5-.8 7-.8 10.6-.1M29.1 31.3c3.5-.8 7-.8 10.6-.1"/>
+  </g>
+  <g fill="#202421">
+    <text x="57" y="32" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="600" letter-spacing="1.45">CARBONE</text>
+    <text x="166" y="32" font-family="Georgia, 'Times New Roman', serif" font-size="15" font-style="italic">Notes</text>
+  </g>
+</svg>

@@ -1,3 +1,2 @@
-@import url("editorial.css");
-@import url("legacy.css");
+/* Single entry point for the Carbone Notes editorial system. */
 @import url("redesign.css");

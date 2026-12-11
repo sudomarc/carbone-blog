@@ -775,13 +775,26 @@ def render_post(meta: dict[str, Any], body: str, source: dict[str, str]) -> str:
         "POST_PUBLISHED_AT": meta["published_at"], "POST_TAG": meta["category"].title(), "POST_PLAIN_TITLE": html.escape(meta["title"]),
         "POST_TITLE": html.escape(meta["title"]), "POST_EXCERPT": html.escape(meta["excerpt"]), "POST_NUMBER": str(meta["id"]),
         "POST_READ_TIME": str(max(1, round(len(clean_text(body).split()) / 220))),
-        "POST_IMAGE_ELEMENT": f'<img src="{image}" alt="{alt}" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async">',
-        "POST_IMAGE_CAPTION": image_caption, "POST_BODY": body,
+        "POST_IMAGE_ALT": html.escape(meta["image_alt"], quote=True),
+        "POST_IMAGE_ELEMENT": (
+            "" if illustrative_image else
+            f'<figure class="article-hero"><img src="{image}" alt="{alt}" width="1200" height="675" loading="eager" fetchpriority="high" decoding="async"><figcaption>{html.escape(meta["image_alt"])}</figcaption></figure>'
+        ),
+        "POST_BODY": body,
         "POST_SOURCES": f'<h2 id="sources-title">Sources</h2><ul class="source-list"><li class="source-item"><span class="source-publisher">{source_publisher}</span><a class="source-link" href="{source_url}" rel="noopener noreferrer">{source_title}<span class="source-link-mark" aria-hidden="true">↗</span></a></li></ul>',
         "POST_DATE": display_date(meta["published_at"]),
     }
     for key, value in values.items():
         template = template.replace("{{" + key + "}}", value)
+    if illustrative_image:
+        # Category-level Unsplash assets are generic placeholders, not editorial evidence.
+        # Do not present them as article covers or social preview images.
+        template = re.sub(r'\s*<meta property="og:image(?::alt)?"[^>]*>', "", template, flags=re.I)
+        template = re.sub(r'\s*<meta name="twitter:image"[^>]*>', "", template, flags=re.I)
+        template = template.replace(
+            '<meta name="twitter:card" content="summary_large_image">',
+            '<meta name="twitter:card" content="summary">',
+        )
     template = template.replace('<meta name="robots" content="noindex,follow">', '<meta name="robots" content="index,follow">')
     return template.replace("</body>", f'<!-- CARBONE_META {json.dumps(meta, ensure_ascii=False, separators=(",", ":"))} -->\n</body>')
 
@@ -828,7 +841,7 @@ def write_archive_topics(posts: list[dict[str, Any]]) -> None:
     rows = []
     for p in sorted(posts, key=lambda x: parse_iso(x["published_at"]), reverse=True):
         dt = parse_iso(p["published_at"])
-        rows.append(f'<li><a class="archive-item" href="posts/{p["slug"]}.html"><time class="archive-date" datetime="{p["published_at"]}">{dt.strftime("%B %-d")}</time><span class="archive-title">{html.escape(p["title"])}</span><span class="archive-cat">{p["category"].title()}</span></a></li>')
+        rows.append(f'<li><a class="archive-item" href="posts/{p["slug"]}.html"><time class="archive-date" datetime="{p["published_at"]}">{dt.strftime("%B %-d")}</time><span class="archive-title">{html.escape(p["title"])}</span><span class="archive-cat">{p["category"].title()}</span><span class="archive-search-content" aria-hidden="true">{html.escape(p["excerpt"])}</span></a></li>')
     pattern = r'<ul class="archive-month">.*?</ul></section>'
     text, count = re.subn(pattern, '<ul class="archive-month">\n' + "\n".join(rows) + '\n</ul></section>', text, count=1, flags=re.S)
     if count != 1:
