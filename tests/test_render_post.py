@@ -35,6 +35,7 @@ class RenderPostEditorialImageTests(unittest.TestCase):
         self.assertNotIn('class="article-hero"', rendered)
         self.assertIn(self.body, rendered)
         self.assertIn("CARBONE_META", rendered)
+        self.assertNotRegex(rendered, r"\{\{[A-Z0-9_]+\}\}")
 
     def test_editorially_supplied_image_keeps_its_cover_and_social_metadata(self) -> None:
         self.meta["image"] = "https://blog.carbone-tech.online/img/test-cover.jpg"
@@ -48,6 +49,8 @@ class RenderPostEditorialImageTests(unittest.TestCase):
         self.assertIn('<figure class="article-hero">', rendered)
         self.assertIn('alt="A documented laboratory instrument"', rendered)
         self.assertIn("<figcaption>A documented laboratory instrument</figcaption>", rendered)
+        self.assertEqual(rendered.count('<figure class="article-hero">'), 1)
+        self.assertNotRegex(rendered, r"\{\{[A-Z0-9_]+\}\}")
 
 
 if __name__ == "__main__":

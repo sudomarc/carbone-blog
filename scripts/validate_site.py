@@ -37,6 +37,8 @@ def validate_post(path: Path) -> tuple[int, dict]:
         fail(f"{path}: missing doctype")
     if not re.search(r'''<html[^>]+lang=["'][a-z-]+["']''', text, re.I):
         fail(f"{path}: missing lang")
+    if re.search(r"\{\{[A-Z0-9_]+\}\}", text):
+        fail(f"{path}: unresolved template placeholder")
     if len(re.findall(r"<h1\b", text, re.I)) != 1:
         fail(f"{path}: expected exactly one h1")
     title_match = re.search(r"<title[^>]*>(.*?)</title>", text, re.I | re.S)
