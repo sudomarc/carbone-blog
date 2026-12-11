@@ -211,10 +211,10 @@ def published_source_urls(posts: list[dict[str, Any]]) -> set[str]:
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8")
-        for tag in re.findall(r"<a\\b[^>]*>", text, re.I):
-            if not re.search(r'class=["\\'][^"\\']*\\bsource-link\\b', tag, re.I):
+        for tag in re.findall(r'<a[^>]*>', text, re.I):
+            if not re.search(r'class="[^"]*source-link[^"]*"', tag, re.I):
                 continue
-            href = re.search(r'href=["\\']([^"\\']+)', tag, re.I)
+            href = re.search(r'href="([^"]+)"', tag, re.I)
             if href:
                 normalized = normalize_source_url(href.group(1))
                 if normalized:
