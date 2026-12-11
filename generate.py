@@ -227,10 +227,14 @@ def filter_unpublished_sources(
 ) -> list[dict[str, str]]:
     """Exclude news sources already cited by an existing canonical article."""
     used = published_source_urls(posts)
-    candidates = [
-        article for article in articles
-        if normalize_source_url(article.get("url", "")) not in used
-    ]
+    candidates = []
+    seen = set(used)
+    for article in articles:
+        normalized = normalize_source_url(article.get("url", ""))
+        if not normalized or normalized in seen:
+            continue
+        seen.add(normalized)
+        candidates.append(article)
     removed = len(articles) - len(candidates)
     if removed:
         log("SOURCE FILTER", f"excluded {removed} previously published source(s)")
