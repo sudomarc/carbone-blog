@@ -60,28 +60,7 @@ jobs:
         run: python -m py_compile generate.py scripts/validate_site.py
       - name: Validate published site
         run: python scripts/validate_site.py
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: "."
 
-  deploy-main:
-    if: ${{ github.event_name == 'push' }}
-    needs: build-main
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
 
   publish:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
@@ -165,7 +144,7 @@ jobs:
           OPENROUTER_FALLBACK_MODELS: ${{ vars.OPENROUTER_FALLBACK_MODELS || '' }}
           OPENROUTER_MAX_TOKENS: ${{ vars.OPENROUTER_MAX_TOKENS || '760' }}
           NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
-          SITE_URL: "https://sudomarc.github.io/carbone-blog"
+          SITE_URL: "https://blog.carbone-tech.online"
         run: python generate.py
       - name: Compile and validate generated site
         run: |
@@ -185,25 +164,4 @@ jobs:
           git commit -m "Auto-publish Carbone Notes edition"
           git pull --rebase origin main
           git push origin HEAD:main
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: "."
 
-  deploy-published:
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
-    needs: publish
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5

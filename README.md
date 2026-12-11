@@ -4,7 +4,16 @@ A modern, lightweight HTML blog built with Carbone.
 
 ## Overview
 
-carbone-blog is a clean and minimalist blog platform built entirely in HTML. It provides a simple way to create and manage blog posts without heavy frameworks or dependencies.
+**Carbone Notes** is CARBONE's independent editorial publication. The site is a lightweight static HTML publication with a Python-based article generation and validation workflow.
+
+## Production hosting
+
+- Public URL: https://blog.carbone-tech.online
+- Hosting: Render Static Site, connected to this repository's `main` branch.
+- Build output: `dist/`, assembled from the public HTML, CSS, image and article assets.
+- Domain and DNS: Cloudflare manages `blog.carbone-tech.online`; Render provisions the HTTPS certificate.
+- A push to `main` triggers a Render deployment. The scheduled publishing workflow commits new articles to `main`, which triggers the same deployment path.
+- Canonical URLs, RSS links, sitemap and `robots.txt` use `https://blog.carbone-tech.online`.
 
 ## Features
 
@@ -26,7 +35,7 @@ carbone-blog is a clean and minimalist blog platform built entirely in HTML. It 
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/Patrickk2/carbone-blog.git
+git clone https://github.com/sudomarc/carbone-blog.git
 ```
 
 2. Navigate to the project directory:
@@ -97,7 +106,7 @@ Contributions are welcome! Feel free to submit issues or pull requests to help i
 
 ## Author
 
-**Patrick** - [GitHub Profile](https://github.com/Patrickk2)
+**Carbone Notes** is the publication identity. Technical maintenance: [Sudomarc](https://github.com/sudomarc).
 
 ## Contact
 

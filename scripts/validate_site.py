@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 POSTS = ROOT / "posts"
-SITE_URL = "https://sudomarc.github.io/carbone-blog"
+SITE_URL = "https://blog.carbone-tech.online"
 POST_RE = re.compile(r"post-(\d+)\.html$")
 META_RE = re.compile(r"<!-- CARBONE_META (\{.*?\}) -->", re.S)
 REDIRECT_MARKER = "CARBONE_REDIRECT"
