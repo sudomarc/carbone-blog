@@ -136,7 +136,7 @@ def main() -> None:
     reading_text = reading_path.read_text(encoding="utf-8")
     related_start = reading_text.find("const RELATED_NOTES = ")
     related_open = reading_text.find("{", related_start)
-    related_end = reading_text.find("\\n  };", related_open)
+    related_end = reading_text.find("\n  };", related_open)
     if related_start < 0 or related_open < 0 or related_end < 0:
         fail("js/reading.js: curated related-reading map is missing")
     try:
