@@ -130,6 +130,24 @@ def main() -> None:
         for field in ("id", "slug", "title", "excerpt", "category", "published_at"):
             if entry.get(field) != meta.get(field):
                 fail(f"posts/manifest.json: {slug} has stale {field}")
+    reading_path = ROOT / "js" / "reading.js"
+    if not reading_path.exists():
+        fail("js/reading.js is missing")
+    reading_text = reading_path.read_text(encoding="utf-8")
+    related_match = re.search(r"const RELATED_NOTES = (\\{.*?\\n  \\});", reading_text, re.S)
+    if not related_match:
+        fail("js/reading.js: curated related-reading map is missing")
+    try:
+        related_map = json.loads(related_match.group(1))
+    except json.JSONDecodeError as exc:
+        fail(f"js/reading.js: related-reading map is invalid JSON: {exc}")
+    for slug, related_slugs in related_map.items():
+        if slug not in manifest_by_slug or not isinstance(related_slugs, list):
+            fail(f"js/reading.js: invalid related-reading entry for {slug}")
+        if len(related_slugs) != len(set(related_slugs)) or slug in related_slugs:
+            fail(f"js/reading.js: duplicate or self-referencing recommendations for {slug}")
+        if any(related_slug not in manifest_by_slug for related_slug in related_slugs):
+            fail(f"js/reading.js: {slug} recommends an unknown article")
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     sitemap_urls = {el.findtext("s:loc", namespaces=ns) for el in sitemap.findall("s:url", ns)}
     if not expected_urls.issubset(sitemap_urls):
