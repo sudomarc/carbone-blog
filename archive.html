@@ -148,7 +148,7 @@
   const note=document.getElementById("archive-filter-note");
   const empty=document.getElementById("archive-empty");
   const filters=Array.from(document.querySelectorAll("[data-topic-filter]"));
-  if(!input||!list||!count||!note||!empty)return;
+  if(!input||!list||!count||!sort||!note||!empty)return;
   const items=Array.from(list.querySelectorAll("li"));
   const topics=["technology","cybersecurity","health","science"];
   const labels={technology:"Technology",cybersecurity:"Cybersecurity",health:"Health",science:"Science"};
