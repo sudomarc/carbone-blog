@@ -4,15 +4,17 @@ A modern, lightweight HTML blog built with Carbone.
 
 ## Overview
 
-**Carbone Notes** is CARBONE's independent editorial publication. The site is a lightweight static HTML publication with a Python-based article generation and validation workflow.
+**Carbone Notes** is the editorial publication within the CARBONE ecosystem. Its editorial identity remains distinct from the people who maintain its technology. The site is a lightweight static HTML publication with a Python-based article generation and validation workflow.
 
 ## Production hosting
 
 - Public URL: https://blog.carbone-tech.online
-- Hosting: Render Static Site, connected to this repository's `main` branch.
+- Primary host: Cloudflare Pages project `carbone-blog`, published to `blog.carbone-tech.online`.
+- Cloudflare Pages is connected to `main`, but automatic production and preview deployments are disabled; releases are triggered manually.
+- Backup host: Render Static Site, connected to `main` with automatic deploys enabled.
 - Build output: `dist/`, assembled from the public HTML, CSS, image and article assets.
-- Domain and DNS: Cloudflare manages `blog.carbone-tech.online`; Render provisions the HTTPS certificate.
-- A push to `main` triggers a Render deployment. The scheduled publishing workflow commits new articles to `main`, which triggers the same deployment path.
+- Cloudflare manages DNS, proxying and HTTPS for the public domain.
+- The scheduled publishing workflow commits new articles to `main`; Render updates automatically. Deploy Cloudflare Pages manually after a publication when the primary site should be refreshed.
 - Canonical URLs, RSS links, sitemap and `robots.txt` use `https://blog.carbone-tech.online`.
 
 ## Features
@@ -114,4 +116,4 @@ For questions or suggestions, please open an issue on this repository.
 
 ---
 
-*Last updated: April 25, 2026*
+*Last updated: December 11, 2026*
