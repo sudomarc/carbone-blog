@@ -36,7 +36,7 @@
   --line: #403832;
   --line-strong: #625247;
   --accent: #f08a62;
-  --accent-soft: #39271f
+  --accent-soft: #39271f;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
@@ -151,8 +151,8 @@ button { color: inherit; }
 }
 .home-intro::before {
   position: absolute; z-index: -2; inset: 0; content: "";
-  background-image: linear-gradient(rgba(170,181,170,.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(170,181,170,.07) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(190,181,170,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(190,181,170,.07) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: linear-gradient(90deg, transparent 0%, black 40%, black 100%);
   opacity: .55;
@@ -208,13 +208,13 @@ button { color: inherit; }
   aspect-ratio: 1 / .92; max-width: 470px; justify-self: end;
 }
 .home-structure::before, .home-structure::after {
-  position: absolute; inset: 8%; border: 1px solid rgba(170,181,170,.2);
+  position: absolute; inset: 8%; border: 1px solid rgba(190,181,170,.2);
   content: ""; transform: rotate(30deg);
 }
 .home-structure::after { inset: 18%; transform: rotate(60deg); border-color: rgba(184,229,106,.2); }
 .structure-art { position: relative; z-index: 1; width: 100%; overflow: visible; }
 .structure-index { position: absolute; right: 0; bottom: 0; color: var(--acid); }
-.home-intro-foot { padding-top: 1.15rem; border-top: 1px solid rgba(170,181,170,.25); }
+.home-intro-foot { padding-top: 1.15rem; border-top: 1px solid rgba(190,181,170,.25); }
 
 /* Section headings and feature */
 .section-heading-row {
@@ -471,7 +471,7 @@ button { color: inherit; }
 .footer-signature { display: flex; align-items: flex-start; gap: .9rem; }
 .footer-mark {
   display: grid; place-items: center; width: 42px; height: 42px;
-  border: 1px solid rgba(170,181,170,.5); color: var(--acid);
+  border: 1px solid rgba(190,181,170,.5); color: var(--acid);
   font: 600 .8rem/1 var(--display); letter-spacing: -.05em;
 }
 .footer-mark span { color: var(--mineral); }
@@ -486,7 +486,7 @@ button { color: inherit; }
 .footer-links-group a:hover { color: var(--quartz); }
 .footer-bottom {
   grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1rem;
-  padding-top: 1rem; margin-top: .5rem; border-top: 1px solid rgba(170,181,170,.25);
+  padding-top: 1rem; margin-top: .5rem; border-top: 1px solid rgba(190,181,170,.25);
   color: #9b8f84; font: 500 .56rem/1.45 var(--mono); letter-spacing: .04em;
 }
 
