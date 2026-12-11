@@ -8,29 +8,30 @@ The canonical direction is **CRYSTALLINE STRUCTURE**, documented in the CARBONE 
 
 | Token | Value | Application |
 |---|---:|---|
-| Graphite | `#111714` | Dark theme background |
-| Basalt | `#18211B` | Dark surfaces, footer |
-| Rock | `#303B33` | Facets and borders |
-| Quartz | `#F0F2EB` | Dark theme foreground |
-| Mineral | `#AAB5AA` | Secondary text |
+| Graphite | `#171814` | Dark theme background |
+| Ink | `#161613` | Borders, shadows, light theme foreground |
+| Warm paper | `#F4EFE3` | Light theme background |
+| Forest | `#1E5C3A` | Light theme accent |
 | Mineral green | `#B8E56A` | Dark theme accent |
-| Warm paper | `#F7F6F2` | Light theme background |
-| Ink | `#292D28` | Light theme foreground |
-| Muted forest | `#53634F` | Light theme accent |
+| Pop | `#FFD23F` | Highlights, hover states, selection |
 
 ## Typography
 
-- **Space Grotesk** for display headings, page titles, and short statements.
-- **Inter** for body copy and reading.
-- System monospace for navigation labels, dates, categories, metadata, and indexes.
+- **Space Grotesk** for display headings, page titles, navigation, and short statements.
+- **Newsreader** (serif) for article body and summaries — reading comfort first.
+- **Inter** for interface text.
+- System monospace for dates, categories, metadata, and labels.
 
-## Composition
+## Neo-brutalist interface (2026-12-11)
 
-- Architectural and editorial rather than a generic collection of cards.
-- Thin mineral borders, clear alignments, restrained square geometry, and carefully spaced annotations.
-- Faceted forms may appear where they communicate the brand's material / structural metaphor; they are not ornamental wallpaper.
-- The green accent is functional and sparse. Do not use broad neon gradients or glowing outlines.
-- The light and dark themes are two expressions of the same design system.
+At the owner's request, the interface is neo-brutalist, clean and deliberate:
+
+- **One token file, one component file.** `assets/css/brand.css` holds only tokens; `assets/css/site.css` holds every component rule. No second visual system.
+- **Hard geometry.** 3px ink borders, square corners, hard offset shadows (`6px 6px 0`), no blur, no soft gradients, no glassmorphism.
+- **Flat frank colour.** Warm paper, hard ink, forest accent, one pop yellow used for highlights and hover. Dark theme keeps the same geometry with mineral green accent.
+- **The writing sits in bordered blocks.** Featured article, article rows, intro lede, table of contents, sources, and footer are bordered panels with hard shadows; hover states shift or fill with pop colour.
+- **Reading is unchanged.** Single centred column (42rem measure, 19px serif, 1.75 line-height), automatic table of contents, byline, numbered sources. Articles, URLs, RSS, logo, and footer contact stay intact.
+- Contrast, keyboard focus (3px outline), reduced motion, mobile layout, and both themes are preserved. Shadows shrink on small screens so nothing overflows.
 
 ## Editorial distinction
 
@@ -38,33 +39,7 @@ CARBONE Notes is a publication within the CARBONE ecosystem. It shares the studi
 
 ## Review checklist
 
-- The visual language matches the main CARBONE studio: palette, type, geometry, controls, and spacing.
+- Thick borders, hard shadows, flat colour — no soft gradients or generic AI-template look.
 - Body text remains readable and calm; metadata is visibly secondary.
 - Keyboard focus, reduced motion, contrast, responsive navigation, and dark theme are preserved.
 - No sample articles, invented authors, fabricated citations, or placeholder editorial claims are added.
-
-
-## Editorial redesign (2026-12-11)
-
-The publication interface follows the conventions of established
-editorial blogs — Anthropic's newsroom is the reference — while
-keeping the CARBONE identity above:
-
-- **One token file, one component file.** `assets/css/brand.css`
-  holds only tokens (palette and type shared with carbone-site);
-  `assets/css/site.css` holds every component rule. There is no
-  second, competing visual system.
-- **Typography carries the design.** Newsreader (serif) for
-  headlines, summaries, and article body; Inter for interface
-  text; Space Grotesk only for the wordmark. No monospace
-  micro-labels, no numbered section markers.
-- **The writing is the interface.** Home = short statement of
-  purpose, subject links, the most recent article featured, then
-  a hairline list (subject · date · reading time, title, summary).
-  No decorative geometry, hero illustration, or card grid.
-- **Article page** is a single centred reading column
-  (42rem measure, 19px serif, 1.75 line-height) with an automatic
-  table of contents when the article has at least three sections,
-  a quiet byline, and sources set as a simple numbered list.
-- Accent colour stays the CARBONE muted forest (`#53634f` light,
-  `#b7c6b0` dark); it is used for links and labels only.
