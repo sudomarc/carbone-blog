@@ -1,33 +1,56 @@
-/* Compatibility layer for legacy article HTML retained during migration. */
+/* Compatibility layer for original article structures. */
 html, body { overflow-x: hidden; }
 body main .article-wrap {
-  width: min(calc(100% - 2rem), 920px);
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 4.5rem 0 6rem;
+  width: min(calc(100% - 3rem), 1080px); max-width: 1080px;
+  margin: 0 auto; padding: clamp(3rem, 6vw, 5.5rem) 0 6rem;
 }
 body main h1.article-title {
-  max-width: 15ch;
-  margin: .9rem 0 1rem;
-  font: 400 clamp(2.65rem, 6vw, 5.15rem)/.96 Georgia, "Times New Roman", serif;
-  letter-spacing: -.048em;
+  max-width: 15ch; font: 500 clamp(2.7rem, 6.4vw, 5.8rem)/.96 var(--display);
+  letter-spacing: -.07em;
 }
-body main .article-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; }
-body main .article-date { color: var(--muted); font: 500 .68rem/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-body main .article-tag { color: var(--accent); font: 600 .67rem/1.3 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
-body main .article-image { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--rule); border-radius: 0; }
-body main .article-body { max-width: 700px; margin-top: 2.5rem; font-family: Georgia, "Times New Roman", serif; font-size: 1.08rem; line-height: 1.82; color: var(--ink); }
-body main .article-body p { margin: 0 0 1.45rem; }
-body main .article-body h2 { margin: 2.6rem 0 .9rem; font: 400 1.9rem/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.025em; }
-body main .article-body blockquote { margin: 2rem 0; padding: .1rem 0 .1rem 1.3rem; border-left: 2px solid var(--accent); color: var(--muted); }
-body main .back-link { display: inline-flex; margin-top: 0; color: var(--muted); font: 600 .68rem/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
-body > header:not(.site-header) { width: min(calc(100% - 2rem), 1180px); margin: 0 auto; background: var(--bg); }
-body > header:not(.site-header) .logo-mark { font: 400 1.35rem/1 Georgia, "Times New Roman", serif; }
-body > header:not(.site-header) nav a { color: var(--muted); font: 500 .72rem/1 var(--mono); }
+body main .article-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem .8rem; }
+body main .article-date { color: var(--subtle); font: 500 .6rem/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+body main .article-tag { color: var(--accent); font: 600 .59rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+body main .article-image {
+  width: 100%; max-height: 610px; aspect-ratio: 16/9; object-fit: cover;
+  margin: 2.4rem 0 2.8rem; border: 1px solid var(--line);
+}
+body main .article-body {
+  max-width: var(--measure); margin-top: 0; color: var(--ink);
+  font: 400 1.08rem/1.86 Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+}
+body main .article-body p { margin: 0 0 1.5rem; }
+body main .article-body h2 { margin: 2.7rem 0 .9rem; font: 500 1.85rem/1.15 var(--display); letter-spacing: -.045em; }
+body main .article-body blockquote {
+  margin: 2.1rem 0; padding: .15rem 0 .15rem 1.35rem;
+  border-left: 2px solid var(--acid); color: var(--muted);
+}
+body main .back-link {
+  display: inline-flex; margin-top: 1.4rem; color: var(--accent);
+  font: 600 .64rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+}
+body > header:not(.site-header) {
+  width: min(calc(100% - 3rem), var(--max)); min-height: 82px; margin: 0 auto;
+  display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+body > header:not(.site-header) .logo-mark { font: 600 .9rem/1 var(--display); letter-spacing: .03em; text-decoration: none; }
+body > header:not(.site-header) .logo-mark span { color: var(--accent); }
+body > header:not(.site-header) .logo-sub { color: var(--subtle); font: 500 .58rem/1 var(--mono); text-transform: uppercase; }
+body > header:not(.site-header) nav { display: flex; gap: 1rem; margin-left: auto; }
+body > header:not(.site-header) nav a { color: var(--muted); font: 600 .63rem/1 var(--mono); text-decoration: none; text-transform: uppercase; }
 body > header:not(.site-header) nav a:hover { color: var(--ink); }
-body > footer:not(.site-footer) { width: min(calc(100% - 2rem), 1180px); max-width: 1180px; margin: 0 auto; }
-@media (max-width: 760px) {
-  body main .article-wrap { padding-top: 3.3rem; }
-  body main h1.article-title { font-size: 3rem; }
+body > footer:not(.site-footer) {
+  width: min(calc(100% - 3rem), var(--max)); margin: 2rem auto 0;
+  padding: 1.5rem 0; border-top: 1px solid var(--line); color: var(--muted);
+}
+body > footer:not(.site-footer) .footer-brand { font: 600 .9rem/1 var(--display); }
+body > footer:not(.site-footer) .footer-note { font-size: .72rem; }
+@media (max-width: 700px) {
+  body main .article-wrap { width: min(calc(100% - 2rem), 1080px); padding-top: 2.6rem; }
+  body main h1.article-title { font-size: clamp(2.7rem, 11vw, 4.7rem); }
   body main .article-body { font-size: 1.03rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
