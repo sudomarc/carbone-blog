@@ -1,121 +1,91 @@
-# carbone-blog
+# CARBONE Notes
 
-A modern, lightweight HTML blog built with Carbone.
+A quiet, carefully edited publication about the technologies, scientific ideas, and security questions shaping everyday life.
 
-## Overview
+**Production URL:** <https://blog.carbone-tech.online>
+**Editorial identity:** CARBONE Notes
+**Publishing model:** reviewed Markdown articles, generated into a static site.
 
-**Carbone Notes** is the editorial publication within the CARBONE ecosystem. Its editorial identity remains distinct from the people who maintain its technology. The site is a lightweight static HTML publication with a Python-based article generation and validation workflow.
+## What this repository contains
 
-## Production hosting
+- A responsive publication homepage, archive, four category pages, an About page, and generated article pages.
+- One source of truth for article metadata: TOML front matter in `content/articles/*.md`.
+- Combined archive search, category filtering, and chronological sorting.
+- Light, dark, and system theme modes with a persisted reader preference.
+- Generated RSS, XML sitemap, robots file, canonical metadata, Open Graph/Twitter metadata, and JSON-LD.
+- A build validator for article metadata, local images, generated routes, internal links, RSS, sitemap, and page metadata.
 
-- Public URL: https://blog.carbone-tech.online
-- Primary host: Cloudflare Pages project `carbone-blog`, published to `blog.carbone-tech.online`.
-- Cloudflare Pages is connected to `main`, but automatic production and preview deployments are disabled; releases are triggered manually.
-- Backup host: Render Static Site, connected to `main` with automatic deploys enabled.
-- Build output: `dist/`, assembled from the public HTML, CSS, image and article assets.
-- Cloudflare manages DNS, proxying and HTTPS for the public domain.
-- The scheduled publishing workflow commits new articles to `main`; Render updates automatically. Deploy Cloudflare Pages manually after a publication when the primary site should be refreshed.
-- Canonical URLs, RSS links, sitemap and `robots.txt` use `https://blog.carbone-tech.online`.
+There are no seeded or invented articles. Empty archives and category pages are intentional until reviewed material is published.
 
-## Features
+## Requirements
 
-- 📝 Clean, semantic HTML structure
-- 🎨 Minimal and responsive design
-- ⚡ Fast loading and performance
-- 📱 Mobile-friendly layout
-- 🔍 SEO-optimized markup
-- 📚 Easy to customize and extend
+- Python 3.12 or newer
+- pip
+- Node.js 20 or newer (only for the small browser-logic unit tests)
 
-## Getting Started
+Install the Python dependency:
 
-### Prerequisites
-
-- A web server or local development environment
-- A modern web browser
-
-### Installation
-
-1. Clone the repository:
 ```bash
-git clone https://github.com/sudomarc/carbone-blog.git
+python -m pip install -r requirements.txt
 ```
 
-2. Navigate to the project directory:
+Build and validate:
+
 ```bash
-cd carbone-blog
+make test
+python scripts/build.py --output dist
+python scripts/validate_site.py dist
+python -m http.server 8000 --directory dist
 ```
 
-3. Open `index.html` in your browser or serve the files with a local server:
-```bash
-# Using Python 3
-python -m http.server 8000
+Then open <http://localhost:8000>.
 
-# Using Node.js
-npx http-server
+## Publishing an article
+
+1. Create a UTF-8 Markdown file in `content/articles/`.
+2. Add the TOML front matter defined in [`docs/content-model.md`](docs/content-model.md).
+3. Write the article in Markdown and list the primary sources explicitly.
+4. Add local artwork only when it materially helps the reader. Place it under `assets/images/`, provide alt text, and declare its path in front matter.
+5. Run `make test`, build, and validation.
+6. Open a pull request. CI verifies the generated publication before merge.
+
+The generated output is not committed. `render.yaml` defines the new Render build command. The existing Render service currently has automatic deploys from `main`, but its account-level build command was still the old copy-based command when inspected; that external setting has not been changed. Confirm it matches `render.yaml` before treating the Render release as healthy. Cloudflare Pages remains the manually released primary host; its external build configuration was not changed or independently verified.
+
+## Project structure
+
+```text
+.
+├── .github/workflows/ci.yml
+├── assets/
+│   ├── brand/favicon.svg
+│   ├── css/site.css
+│   ├── images/
+│   └── js/
+├── content/articles/
+├── docs/
+├── scripts/build.py
+├── scripts/validate_site.py
+├── tests/
+├── tests-js/
+├── AGENTS.md
+├── Makefile
+├── README.md
+├── render.yaml
+└── requirements.txt
 ```
 
-## Project Structure
+## Routes
 
-```
-carbone-blog/
-├── index.html          # Main landing page
-├── posts/              # Blog post files
-├── css/                # Stylesheets
-├── js/                 # JavaScript files
-├── img/                # Images and assets
-└── README.md          # This file
-```
+- `/` — latest publications and subject areas
+- `/archive/` — searchable and filterable archive
+- `/technology/`, `/cybersecurity/`, `/science/`, `/health/` — category indexes
+- `/articles/<slug>/` — individual article
+- `/about/` — mission and editorial standards
+- `/feed.xml` — RSS 2.0 feed
+- `/sitemap.xml` — canonical URL inventory
 
-## AI Article Generation
+## Hosting
 
-The production GitHub Actions publisher is pinned to **NVIDIA NIM** and runs three times per day (08:00, 13:00 and 18:00 UTC / Guinea time). It refuses to publish more than three articles per UTC day and skips source URLs already cited by an existing article.
+The public hostname remains `blog.carbone-tech.online`. The existing Cloudflare Pages project remains the primary host and is still manually released; Render remains the secondary static host with automatic deploys from `main`. The application build output remains `dist/`. Provider account settings have not been changed; see [`docs/hosting.md`](docs/hosting.md) for the verified Render build-command caveat.
 
-1. Add the repository secret `NVIDIA_API_KEY` in GitHub → Settings → Secrets and variables → Actions.
-2. Keep `NEWS_API_KEY` configured for source retrieval.
-3. Optionally set the repository variable `NVIDIA_MODEL` (default: `nvidia/nemotron-3.5-lightning-30b-a3b`) and `NVIDIA_MAX_TOKENS` (default: `4096`).
-
-NVIDIA NIM uses the OpenAI-compatible `/v1/chat/completions` endpoint at `https://integrate.api.nvidia.com/v1`.
-
-Production Actions do not use OpenRouter. The local generator still retains its explicit legacy adapter for backwards compatibility, but the production workflow always sets `AI_PROVIDER=nvidia`.
-
-**Troubleshooting HTTP 403:** a successful `GET /v1/models` does not prove hosted inference access. A 403 from `POST /v1/chat/completions` is consistent with an NVIDIA Build account missing the `Public API Endpoints` permission. Generate a key from [NVIDIA Build](https://build.nvidia.com/) with that permission, replace the GitHub Actions secret `NVIDIA_API_KEY`, and rerun the workflow. If the permission is not offered during key creation, contact NVIDIA support.
-
-## Creating Blog Posts
-
-1. Create a new HTML file in the `posts/` directory
-2. Follow the template structure from existing posts
-3. Add the post to the index/archive page
-4. Customize styling as needed
-
-## Customization
-
-- Modify CSS files in the `css/` directory for styling changes
-- Update the site title and metadata in the `<head>` section of HTML files
-- Add JavaScript functionality in the `js/` directory
-
-## Browser Support
-
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
-
-## License
-
-This project is open source and available under the MIT License.
-
-## Contributing
-
-Contributions are welcome! Feel free to submit issues or pull requests to help improve the blog.
-
-## Author
-
-**Carbone Notes** is the publication identity. Technical maintenance: [Sudomarc](https://github.com/sudomarc).
-
-## Contact
-
-For questions or suggestions, please open an issue on this repository.
-
----
-
-*Last updated: December 11, 2026*
+Repository secrets and external hosting configuration are intentionally outside this codebase and are not changed by this reconstruction.
