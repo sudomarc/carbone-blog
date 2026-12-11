@@ -150,15 +150,7 @@ button { color: inherit; }
   animation: rise-in .65s var(--ease) both;
 }
 .home-intro::before, .home-intro::after { display: none; }
-.home-intro-masthead, .home-intro-foot { color: var(--muted); }
-.home-intro-masthead { border-bottom-color: var(--line); }
-.home-intro-foot { border-top-color: var(--line); }
-.home-intro-masthead strong, .home-intro-foot span:last-child { color: var(--accent); }
-.home-label { color: var(--accent); }
-.home-dek { color: var(--muted); }
-.home-intro h1 em { color: var(--accent); }
 .home-structure { opacity: .78; }
-.button-secondary { border-color: var(--line-strong); color: var(--ink); }
 .home-intro-masthead, .home-intro-foot {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   color: var(--mineral); font: 500 .57rem/1.4 var(--mono);
