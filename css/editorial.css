@@ -168,7 +168,7 @@ button { color: inherit; }
   color: var(--mineral); font: 500 .57rem/1.4 var(--mono);
   letter-spacing: .1em; text-transform: uppercase;
 }
-.home-intro-masthead { padding-bottom: 1.35rem; border-bottom: 1px solid rgba(170,181,170,.25); }
+.home-intro-masthead { padding-bottom: 1.35rem; border-bottom: 1px solid rgba(190,181,170,.25); }
 .home-intro-masthead strong, .home-intro-foot span:last-child { color: var(--acid); font-weight: 600; }
 .home-intro-grid {
   display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(270px, .88fr);
@@ -201,7 +201,7 @@ button { color: inherit; }
 }
 .button-primary { background: var(--acid); color: var(--graphite); border: 1px solid var(--acid); }
 .button-primary:hover { transform: translateY(-3px); background: #f3a17f; }
-.button-secondary { border: 1px solid rgba(170,181,170,.38); color: var(--quartz); }
+.button-secondary { border: 1px solid rgba(190,181,170,.38); color: var(--quartz); }
 .button-secondary:hover { transform: translateY(-3px); border-color: var(--acid); color: var(--acid); }
 .home-structure {
   position: relative; display: grid; place-items: center; min-width: 0;
