@@ -1,28 +1,31 @@
-/* CARBONE Notes — design tokens.
-   One source of truth, shared with the CARBONE studio site
-   (sudomarc/carbone-site, src/app/globals.css): warm paper, ink,
-   muted forest accent, Space Grotesk / Inter. The editorial serif
-   is the publication's own reading voice. Component rules live in
-   site.css; this file only defines tokens. */
+/* CARBONE Notes — design tokens, neo-brutalist edition.
+   Warm paper, hard ink, forest accent, one loud pop colour.
+   Component rules live in site.css; this file only defines tokens. */
 
 :root {
   color-scheme: light;
 
-  /* Palette — identical to carbone-site */
-  --paper: #f7f6f2;
-  --paper-raised: #fffefa;
-  --paper-muted: #eeede7;
-  --ink: #292d28;
-  --muted: #5f665d;
-  --soft: #687065;
-  --line: #d9ddd5;
-  --line-strong: #bfc6bb;
-  --accent: #53634f;
-  --accent-hover: #43523f;
-  --accent-soft: #edf1e9;
-  --surface-dark: #18211b;
-  --on-dark: #f0f2eb;
-  --focus: #53634f;
+  --paper: #f4efe3;
+  --paper-raised: #fffdf4;
+  --paper-muted: #e9e2cf;
+  --ink: #161613;
+  --muted: #3f443c;
+  --soft: #565c52;
+  --line: #161613;
+  --line-strong: #161613;
+  --accent: #1e5c3a;
+  --accent-hover: #14452b;
+  --accent-soft: #d9e8cf;
+  --pop: #ffd23f;
+  --surface-dark: #161613;
+  --on-dark: #f4efe3;
+  --focus: #1e5c3a;
+
+  /* Neo-brutalist geometry */
+  --border: 3px solid var(--ink);
+  --border-thin: 2px solid var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-small: 4px 4px 0 var(--ink);
 
   /* Type */
   --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
@@ -34,24 +37,25 @@
   --page-width: 1120px;
   --page-gutter: clamp(20px, 5vw, 64px);
   --measure: 42rem;
-  --header-height: 68px;
+  --header-height: 72px;
   --reading-progress: 0%;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #171c18;
-  --paper-raised: #202720;
-  --paper-muted: #1d241e;
-  --ink: #e9ece5;
-  --muted: #b5bdb3;
-  --soft: #9aa596;
-  --line: #333d34;
-  --line-strong: #46524a;
-  --accent: #b7c6b0;
-  --accent-hover: #cdd9c6;
-  --accent-soft: #263329;
-  --surface-dark: #111714;
-  --on-dark: #f0f2eb;
-  --focus: #b7c6b0;
+  --paper: #171814;
+  --paper-raised: #22241e;
+  --paper-muted: #1d1f19;
+  --ink: #f4efe3;
+  --muted: #cfd4c4;
+  --soft: #a9b09c;
+  --line: #f4efe3;
+  --line-strong: #f4efe3;
+  --accent: #b8e56a;
+  --accent-hover: #cdef8f;
+  --accent-soft: #2c3a22;
+  --pop: #ffd23f;
+  --surface-dark: #0e0f0c;
+  --on-dark: #f4efe3;
+  --focus: #b8e56a;
 }
