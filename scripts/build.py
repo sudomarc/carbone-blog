@@ -314,6 +314,7 @@ def footer() -> str:
       <div class="site-footer__brand">
         <a class="footer-wordmark" href="/">CARBONE <em>Notes</em></a>
         <p>Carefully sourced writing on technology, cybersecurity, science, and health.</p>
+        <p><a class="text-link" href="mailto:contact@carbone-tech.online">contact@carbone-tech.online</a></p>
       </div>
       <div class="site-footer__col"><p>Subjects</p><nav aria-label="Subjects">{subjects}</nav></div>
       <div class="site-footer__col"><p>Publication</p><nav aria-label="Footer navigation"><a href="/archive/">Archive</a><a href="/about/">About</a><a href="/feed.xml">RSS</a><a href="https://carbone-tech.online/" rel="noopener noreferrer">CARBONE Studio <span aria-hidden="true">→</span></a></nav></div>
