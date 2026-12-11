@@ -963,3 +963,13 @@ body > footer:not(.site-footer) .footer-note { font-size: .72rem; }
 @media (prefers-reduced-motion: reduce) {
   .related-note, .related-note__action span { transition: none; }
 }
+
+/* Editorial colour balance: keep the cover quiet and readable. */
+.home-intro-masthead, .home-intro-foot { color: var(--muted); }
+.home-intro-masthead { border-bottom-color: var(--line); }
+.home-intro-foot { border-top-color: var(--line); }
+.home-intro-masthead strong, .home-intro-foot span:last-child { color: var(--accent); }
+.home-label { color: var(--accent); }
+.home-dek { color: var(--muted); }
+.home-intro h1 em { color: var(--accent); }
+.button-secondary { border-color: var(--line-strong); color: var(--ink); }
