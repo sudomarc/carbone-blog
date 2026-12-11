@@ -893,6 +893,7 @@ body > footer:not(.site-footer) .footer-note { font-size: .72rem; }
 }
 
 .related-notes {
+  width: min(calc(100% - 3rem), 1080px);
   margin: 3rem auto 0; padding: 2rem 0 0;
   border-top: 1px solid var(--line);
 }
