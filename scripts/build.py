@@ -515,7 +515,24 @@ def build_site(output: Path, content_dir: Path = CONTENT) -> dict:
     write_file(output / "articles.json", json.dumps(public_index, ensure_ascii=False, indent=2) + "\n")
     write_file(output / "feed.xml", build_feed(articles))
     write_file(output / "sitemap.xml", build_sitemap(articles))
-    write_file(output / "robots.txt", "User-agent: *\nAllow: /\nSitemap: " + SITE_URL + "/sitemap.xml\n")
+    robots = (
+        "# CARBONE Notes — moteurs de recherche et assistants IA\n"
+        "# Recherche / récupération à la demande : autorisés.\n"
+        "# Robots dédiés à l'entraînement de modèles : refusés (même politique que carbone-tech.online).\n\n"
+        "User-agent: *\nAllow: /\n\n"
+        "User-agent: Googlebot\nAllow: /\n\n"
+        "User-agent: OAI-SearchBot\nAllow: /\n\n"
+        "User-agent: ChatGPT-User\nAllow: /\n\n"
+        "User-agent: Claude-SearchBot\nAllow: /\n\n"
+        "User-agent: Claude-User\nAllow: /\n\n"
+        "User-agent: PerplexityBot\nAllow: /\n\n"
+        "User-agent: Perplexity-User\nAllow: /\n\n"
+        "User-agent: Google-Extended\nDisallow: /\n\n"
+        "User-agent: GPTBot\nDisallow: /\n\n"
+        "User-agent: ClaudeBot\nDisallow: /\n\n"
+        "Sitemap: " + SITE_URL + "/sitemap.xml\n"
+    )
+    write_file(output / "robots.txt", robots)
 
     shutil.copytree(ASSETS, output / "assets", dirs_exist_ok=True)
     verification = ROOT / "google859555ab88913159.html"
