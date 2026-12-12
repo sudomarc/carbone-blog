@@ -137,7 +137,7 @@ def validate_site(root: Path) -> dict:
         inspector = PageInspector()
         inspector.feed(text)
         pages[path] = inspector
-        if inspector.lang != "en":
+        if inspector.lang != "fr":
             fail(f"{relative}: missing or invalid document language")
         if inspector.h1_count != 1:
             fail(f"{relative}: expected one primary heading, found {inspector.h1_count}")

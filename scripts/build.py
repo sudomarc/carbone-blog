@@ -24,7 +24,7 @@ CONTENT = ROOT / "content" / "articles"
 ASSETS = ROOT / "assets"
 SITE_URL = "https://blog.carbone-tech.online"
 SITE_NAME = "CARBONE Notes"
-SITE_DESCRIPTION = "Independent, carefully sourced reading on technology, cybersecurity, science, and health."
+SITE_DESCRIPTION = "Le blog de CARBONE, studio de développement à Conakry : création de sites web, applications, cybersécurité et conseils concrets pour entreprises et particuliers en Guinée."
 AUTHOR = "CARBONE Notes"
 WORDS_PER_MINUTE = 220
 CATEGORIES = {
@@ -261,7 +261,7 @@ def head(title: str, description: str, path: str, kind: str = "website", json_ld
     canonical = SITE_URL + path
     graph = json.dumps(json_ld or {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": SITE_URL + "/"}, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -276,9 +276,12 @@ def head(title: str, description: str, path: str, kind: str = "website", json_ld
   <meta property="og:title" content="{e(title)}">
   <meta property="og:description" content="{e(description)}">
   <meta property="og:url" content="{e(canonical)}">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:image" content="https://carbone-tech.online/icon-512.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
+  <meta name="twitter:image" content="https://carbone-tech.online/icon-512.png">
   <script>try{{const t=localStorage.getItem('carbone-notes-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}}catch{{}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
