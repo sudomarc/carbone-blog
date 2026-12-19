@@ -733,6 +733,23 @@ img { max-width: 100%; }
 .article-sources a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .article-sources a:hover { background: var(--pop); color: #161613; }
 
+.preferred-source {
+  max-width: var(--measure);
+  margin: clamp(32px, 5vw, 48px) auto 0;
+  padding: 24px 28px;
+  border: var(--border);
+  background: var(--paper-raised);
+  box-shadow: var(--shadow);
+}
+.preferred-source h2 {
+  margin: 0 0 12px;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.preferred-source p { margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+
 .related-reading { max-width: 56rem; margin: clamp(52px, 7vw, 80px) auto 0; }
 .related-reading h2 {
   display: inline-block;
