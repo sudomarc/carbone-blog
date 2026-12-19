@@ -455,6 +455,7 @@ def build_article(article: dict, all_articles: list[dict]) -> str:
   {toc_block}
   <div class="article-body">{article['body_html']}</div>
   <section class="article-sources"><h2>Sources and further reading</h2><ol>{sources}</ol></section>
+  <section class="preferred-source"><h2>Retrouver CARBONE Notes sur Google</h2><p>Tu lis ces notes régulièrement ? Ajoute le blog comme source préférée : Google te montrera nos prochains articles plus facilement.</p><a class="text-link" href="https://www.google.com/preferences/source?q=blog.carbone-tech.online" rel="noopener noreferrer">Ajouter comme source préférée <span aria-hidden="true">→</span></a></section>
   {related_block}
 </article>'''
     return shell(f"{article['title']} — CARBONE Notes", article["summary"], article["url_path"], content, article["category"], "article", meta, ("/assets/js/reading.js",))

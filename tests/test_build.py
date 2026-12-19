@@ -133,6 +133,8 @@ class ArticleSchemaTests(unittest.TestCase):
         result = validate_site.validate_site(output)
         self.assertEqual(result["articles"], 1)
         self.assertTrue((output / "articles/measured-technology-example/index.html").is_file())
+        article_html = (output / "articles/measured-technology-example/index.html").read_text(encoding="utf-8")
+        self.assertIn("https://www.google.com/preferences/source?q=blog.carbone-tech.online", article_html)
         self.assertEqual(result["rss_items"], 1)
         self.assertEqual(result["sitemap_urls"], 8)
 
