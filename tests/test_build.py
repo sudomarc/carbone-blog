@@ -162,5 +162,24 @@ class ArticleSchemaTests(unittest.TestCase):
         self.assertEqual(result["sitemap_urls"], 8)
 
 
+    def test_feed_validation_holds_beyond_thirty_articles(self) -> None:
+        # Regression: the feed caps at 30 items; validation used to demand
+        # every article in RSS and failed from the 31st article onward.
+        for index in range(31):
+            raw = article_text(slug=f"article-{index:02d}")
+            raw = raw.replace("A precise, reader-first headline", f"Headline {index}")
+            raw = raw.replace("A factual synopsis of the article, written in one or two sentences.", f"Summary number {index}.")
+            self.add(f"article-{index:02d}.md", raw)
+        output = Path(self.temp.name) / "dist-many"
+        build.build_site(output, self.content)
+        result = validate_site.validate_site(output)
+        self.assertEqual(result["articles"], 31)
+        self.assertEqual(result["rss_items"], 30)
+
+    def test_date_label_is_french_and_portable(self) -> None:
+        path = self.add("measured-technology-example.md", article_text(date="2026-12-26T09:37:00Z"))
+        self.assertEqual(build.parse_article(path)["date_label"], "26 déc. 2026")
+
+
 if __name__ == "__main__":
     unittest.main()

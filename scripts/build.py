@@ -46,6 +46,7 @@ CATEGORIES = {
     },
 }
 CATEGORY_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+FRENCH_MONTHS = ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")
 MARKDOWN = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": True})
 
 
@@ -232,7 +233,7 @@ def parse_article(path: Path) -> dict:
         "updated": updated,
         "published_at": published.isoformat().replace("+00:00", "Z"),
         "updated_at": updated.isoformat().replace("+00:00", "Z") if updated else None,
-        "date_label": published.strftime("%b %-d, %Y"),
+        "date_label": f"{published.day} {FRENCH_MONTHS[published.month - 1]} {published.year}",
         "author": meta["author"],
         "word_count": len(body_words),
         "reading_time": max(1, math.ceil(len(body_words) / WORDS_PER_MINUTE)),
@@ -386,7 +387,7 @@ def page_jsonld(articles: list[dict]) -> dict:
         "url": SITE_URL + "/",
         "description": SITE_DESCRIPTION,
         "publisher": {"@type": "Organization", "name": "CARBONE", "url": "https://carbone-tech.online/"},
-        "inLanguage": "en",
+        "inLanguage": "fr",
     }
 
 
@@ -448,7 +449,7 @@ def build_about() -> str:
 
 
 def build_article(article: dict, all_articles: list[dict]) -> str:
-    meta = {"@context": "https://schema.org", "@type": "Article", "headline": article["title"], "description": article["summary"], "datePublished": article["published_at"], "dateModified": article["updated_at"] or article["published_at"], "author": {"@type": "Organization", "name": article["author"]}, "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL + "/"}, "mainEntityOfPage": SITE_URL + article["url_path"], "articleSection": article["category_label"], "wordCount": article["word_count"]}
+    meta = {"@context": "https://schema.org", "@type": "Article", "headline": article["title"], "description": article["summary"], "datePublished": article["published_at"], "dateModified": article["updated_at"] or article["published_at"], "author": {"@type": "Organization", "name": article["author"]}, "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL + "/"}, "mainEntityOfPage": SITE_URL + article["url_path"], "articleSection": article["category_label"], "wordCount": article["word_count"], "inLanguage": "fr"}
     hero = f'<figure class="article-hero"><img src="{e(article["hero_image"])}" alt="{e(article["hero_image_alt"])}" loading="eager" decoding="async"><figcaption>{e(article["hero_image_alt"])}</figcaption></figure>' if article["hero_image"] else ""
     sources = "".join(f'<li><a href="{e(source["url"])}" rel="noopener noreferrer">{e(source["title"])} <span aria-hidden="true">→</span></a></li>' for source in article["sources"])
     related = [item for item in all_articles if item["slug"] != article["slug"] and item["category"] == article["category"]][:3]
@@ -472,7 +473,7 @@ def build_article(article: dict, all_articles: list[dict]) -> str:
 
 
 def build_feed(articles: list[dict]) -> str:
-    latest = articles[0]["published"] if articles else datetime.now(timezone.utc)
+    last_build = f"    <lastBuildDate>{e(format_datetime(articles[0]['published'], usegmt=True))}</lastBuildDate>\n" if articles else ""
     items = []
     for article in articles[:30]:
         link = SITE_URL + article["url_path"]
@@ -491,9 +492,8 @@ def build_feed(articles: list[dict]) -> str:
     <title>{SITE_NAME}</title>
     <link>{SITE_URL}/</link>
     <description>{e(SITE_DESCRIPTION)}</description>
-    <language>en</language>
-    <lastBuildDate>{e(format_datetime(latest, usegmt=True))}</lastBuildDate>
-{chr(10).join(items)}
+    <language>fr</language>
+{last_build}{chr(10).join(items)}
   </channel>
 </rss>
 '''
@@ -551,7 +551,7 @@ def build_site(output: Path, content_dir: Path = CONTENT) -> dict:
     )
     write_file(output / "robots.txt", robots)
 
-    shutil.copytree(ASSETS, output / "assets", dirs_exist_ok=True)
+    shutil.copytree(ASSETS, output / "assets", dirs_exist_ok=True, ignore=shutil.ignore_patterns(".gitkeep"))
     verification = ROOT / "google859555ab88913159.html"
     if verification.is_file():
         shutil.copy2(verification, output / verification.name)

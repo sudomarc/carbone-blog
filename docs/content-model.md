@@ -46,4 +46,4 @@ Images must be local files inside `assets/images/`. Do not add stock imagery sol
 - Unknown categories, duplicate slugs, missing images, malformed TOML, unsafe URLs, and broken local links fail the build.
 - Reading time is calculated from the body at 220 words per minute; it is not manually entered.
 
-The first release intentionally has no article records. Add an article only when its facts and sources are ready for publication.
+Add an article only when its facts and sources are ready for publication. Unknown front matter fields are rejected by the build (a `draft = true` flag, for example, fails loudly instead of being ignored and published anyway); there is no draft state — an article file in `content/articles/` is published by the next build.
