@@ -16,7 +16,7 @@ A quiet, carefully edited publication about the technologies, scientific ideas, 
 - Generated RSS, XML sitemap, robots file, canonical metadata, Open Graph/Twitter metadata, and JSON-LD.
 - A build validator for article metadata, local images, generated routes, internal links, RSS, sitemap, and page metadata.
 
-There are no seeded or invented articles. Empty archives and category pages are intentional until reviewed material is published.
+Articles are reviewed Markdown records in `content/articles/` (9 published as of 2026-12-29, all in French). There are no seeded or invented articles; a category page with no reviewed article yet (currently Science and Health) intentionally shows an empty state.
 
 ## Requirements
 
@@ -48,7 +48,7 @@ Then open <http://localhost:8000>.
 3. Write the article in Markdown and list the primary sources explicitly.
 4. Add local artwork only when it materially helps the reader. Place it under `assets/images/`, provide alt text, and declare its path in front matter.
 5. Run `make test`, build, and validation.
-6. Open a pull request. CI verifies the generated publication before merge.
+6. Open a pull request. CI is configured to verify the generated publication before merge, but both GitHub Actions workflows were `disabled_manually` when checked on 2026-12-29 (account billing blocked), so run `make test`, the build, and the validator locally and do not treat a merge as CI-verified until the workflows are re-enabled.
 
 The generated output is not committed. `render.yaml` defines the new Render build command. The existing Render service currently has automatic deploys from `main`, but its account-level build command was still the old copy-based command when inspected; that external setting has not been changed. Confirm it matches `render.yaml` before treating the Render release as healthy. Cloudflare Pages remains the manually released primary host; its external build configuration was not changed or independently verified.
 
@@ -87,6 +87,6 @@ The generated output is not committed. `render.yaml` defines the new Render buil
 
 ## Hosting
 
-The public hostname remains `blog.carbone-tech.online`. The existing Cloudflare Pages project remains the primary host and is still manually released; Render remains the secondary static host with automatic deploys from `main`. The application build output remains `dist/`. Provider account settings have not been changed; see [`docs/hosting.md`](docs/hosting.md) for the verified Render build-command caveat.
+The public hostname remains `blog.carbone-tech.online`. A GitHub Pages workflow (`.github/workflows/pages.yml`) also exists and the repository's Pages configuration names that hostname, but the workflow was `disabled_manually` when checked on 2026-12-29, so merging does not currently deploy through it; if it is ever re-enabled, every push to `main` would deploy automatically. The existing Cloudflare Pages project remains the primary host and is still manually released; Render remains the secondary static host with automatic deploys from `main`. The application build output remains `dist/`. Provider account settings have not been changed; see [`docs/hosting.md`](docs/hosting.md) for the verified Render build-command caveat.
 
 Repository secrets and external hosting configuration are intentionally outside this codebase and are not changed by this reconstruction.

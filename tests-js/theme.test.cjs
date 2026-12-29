@@ -41,7 +41,7 @@ test('theme follows the system preference until a reader chooses a theme', () =>
   const app = bootTheme({ systemDark: true });
   assert.equal(app.root.dataset.theme, 'dark');
   assert.equal(app.attributes['aria-pressed'], 'true');
-  assert.equal(app.attributes['aria-label'], 'Dark theme');
+  assert.equal(app.attributes['aria-label'], 'Switch to light theme');
   app.systemListeners.change({ matches: false });
   assert.equal(app.root.dataset.theme, 'light');
 });
@@ -53,5 +53,5 @@ test('saved theme wins over system preference and toggle persists the choice', (
   assert.equal(app.root.dataset.theme, 'dark');
   assert.equal(app.store.get('carbone-notes-theme'), 'dark');
   assert.equal(app.attributes['aria-pressed'], 'true');
-  assert.equal(app.attributes['aria-label'], 'Dark theme');
+  assert.equal(app.attributes['aria-label'], 'Switch to light theme');
 });

@@ -222,9 +222,13 @@ def validate_site(root: Path) -> dict:
         fail("articles.json contains missing or duplicate slugs")
     rss_items = feed.findall("./channel/item")
     expected_article_urls = {SITE_URL + f"/articles/{slug}/" for slug in article_slugs}
-    rss_urls = {item.findtext("link") for item in rss_items}
-    if rss_urls != expected_article_urls or len(rss_items) != len(expected_article_urls):
-        fail("RSS article inventory does not match articles.json")
+    # The feed intentionally carries only the 30 most recent articles
+    # (articles.json is sorted newest first); expecting every article here
+    # made validation fail as soon as a 31st article was published.
+    expected_rss_urls = [SITE_URL + f"/articles/{slug}/" for slug in article_slugs[:30]]
+    rss_urls = [item.findtext("link") for item in rss_items]
+    if rss_urls != expected_rss_urls:
+        fail("RSS article inventory does not match the 30 most recent articles in articles.json")
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     sitemap_urls = {node.findtext("sm:loc", namespaces=ns) for node in sitemap.findall("sm:url", ns)}
     expected_urls = {SITE_URL + route for route in STATIC_ROUTES} | expected_article_urls

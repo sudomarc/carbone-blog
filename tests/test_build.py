@@ -118,6 +118,29 @@ class ArticleSchemaTests(unittest.TestCase):
             with self.assertRaisesRegex(build.BuildError, "duplicate article slug"):
                 build.load_articles(self.content)
 
+    def test_rejects_protocol_relative_article_links(self) -> None:
+        raw = article_text() + "\n\n[click](//evil.example/phish)\n"
+        path = self.add("measured-technology-example.md", raw)
+        with self.assertRaisesRegex(build.BuildError, "protocol-relative"):
+            build.parse_article(path)
+
+    def test_rejects_unknown_front_matter_fields(self) -> None:
+        # A draft flag must never be silently ignored and published anyway.
+        raw = article_text().replace('author = "CARBONE Notes"', 'author = "CARBONE Notes"\ndraft = true')
+        path = self.add("measured-technology-example.md", raw)
+        with self.assertRaisesRegex(build.BuildError, "unknown front matter"):
+            build.parse_article(path)
+
+    def test_rejects_level_one_heading_in_body(self) -> None:
+        raw = article_text() + "\n\n# A second title\n"
+        path = self.add("measured-technology-example.md", raw)
+        with self.assertRaisesRegex(build.BuildError, "level-1 heading"):
+            build.parse_article(path)
+
+    def test_refuses_unsafe_output_directory(self) -> None:
+        with self.assertRaisesRegex(build.BuildError, "unsafe output"):
+            build.build_site(ROOT, self.content)
+
     def test_builds_valid_empty_publication(self) -> None:
         output = Path(self.temp.name) / "dist-empty"
         build.build_site(output, self.content)
@@ -137,6 +160,25 @@ class ArticleSchemaTests(unittest.TestCase):
         self.assertIn("https://www.google.com/preferences/source?q=blog.carbone-tech.online", article_html)
         self.assertEqual(result["rss_items"], 1)
         self.assertEqual(result["sitemap_urls"], 8)
+
+
+    def test_feed_validation_holds_beyond_thirty_articles(self) -> None:
+        # Regression: the feed caps at 30 items; validation used to demand
+        # every article in RSS and failed from the 31st article onward.
+        for index in range(31):
+            raw = article_text(slug=f"article-{index:02d}")
+            raw = raw.replace("A precise, reader-first headline", f"Headline {index}")
+            raw = raw.replace("A factual synopsis of the article, written in one or two sentences.", f"Summary number {index}.")
+            self.add(f"article-{index:02d}.md", raw)
+        output = Path(self.temp.name) / "dist-many"
+        build.build_site(output, self.content)
+        result = validate_site.validate_site(output)
+        self.assertEqual(result["articles"], 31)
+        self.assertEqual(result["rss_items"], 30)
+
+    def test_date_label_is_french_and_portable(self) -> None:
+        path = self.add("measured-technology-example.md", article_text(date="2026-12-26T09:37:00Z"))
+        self.assertEqual(build.parse_article(path)["date_label"], "26 déc. 2026")
 
 
 if __name__ == "__main__":

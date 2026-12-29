@@ -14,7 +14,7 @@
   const update = (theme, persist = false) => {
     root.dataset.theme = theme;
     toggle.setAttribute('aria-pressed', String(theme === 'dark'));
-    toggle.setAttribute('aria-label', `${theme === 'dark' ? 'Dark' : 'Light'} theme`);
+    toggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
     toggle.querySelector('.theme-toggle__label')?.replaceChildren(document.createTextNode(theme === 'dark' ? 'Dark' : 'Light'));
     if (persist) {
       try { localStorage.setItem('carbone-notes-theme', theme); } catch (_) {}
