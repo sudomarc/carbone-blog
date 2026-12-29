@@ -333,7 +333,7 @@ def footer() -> str:
       <div class="site-footer__col"><p>Subjects</p><nav aria-label="Subjects">{subjects}</nav></div>
       <div class="site-footer__col"><p>Publication</p><nav aria-label="Footer navigation"><a href="/archive/">Archive</a><a href="/about/">About</a><a href="/feed.xml">RSS</a><a href="https://carbone-tech.online/" rel="noopener noreferrer">CARBONE Studio <span aria-hidden="true">→</span></a></nav></div>
     </div>
-    <div class="site-footer__bottom"><span>© 2026 CARBONE Notes</span><span>An editorial publication of the CARBONE studio.</span></div>
+    <div class="site-footer__bottom"><span>© {datetime.now(timezone.utc).year} CARBONE Notes</span><span>An editorial publication of the CARBONE studio.</span></div>
   </div>
 </footer>
 <script src="/assets/js/archive-core.js" defer></script>'''

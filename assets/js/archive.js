@@ -42,7 +42,7 @@
       categoryLink.href = `/${article.category}/`;
       const date = makeNode('time', '', article.date_label);
       date.dateTime = article.published_at;
-      meta.append(categoryLink, date);
+      meta.append(categoryLink, date, makeNode('span', '', `${article.reading_time} min read`));
 
       const copy = makeNode('div', 'article-row__copy');
       const heading = makeNode('h3');
@@ -51,8 +51,7 @@
       heading.append(title);
       copy.append(heading, makeNode('p', '', article.summary));
 
-      const reading = makeNode('div', 'article-row__reading', `${article.reading_time} min read`);
-      row.append(meta, copy, reading);
+      row.append(meta, copy);
       list.append(row);
     });
     results.append(list);
