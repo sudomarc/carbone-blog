@@ -113,6 +113,12 @@ def parse_article(path: Path) -> dict:
     missing = [field for field in required if field not in meta]
     if missing:
         raise BuildError(f"{path}: missing required fields: {', '.join(missing)}")
+    # Reject unknown fields instead of silently ignoring them: a typo such as
+    # ``draft = true`` must never result in the article being published anyway.
+    allowed = set(required) | {"updated_at", "hero_image", "hero_image_alt"}
+    unknown = sorted(set(meta) - allowed)
+    if unknown:
+        raise BuildError(f"{path}: unknown front matter fields: {', '.join(unknown)}")
 
     slug = meta["slug"]
     if not isinstance(slug, str) or not CATEGORY_SLUG.fullmatch(slug):
@@ -158,12 +164,16 @@ def parse_article(path: Path) -> dict:
     rendered = re.sub(r"<h2>(.*?)</h2>", _anchor, rendered, flags=re.S)
     if not re.search(r"<p>\s*\S", rendered):
         raise BuildError(f"{path}: article body did not render readable text")
+    if "<h1" in rendered:
+        raise BuildError(f"{path}: article body must not contain a level-1 heading; the title is the page H1, start sections at ##")
     body_inspector = ArticleBodyInspector()
     body_inspector.feed(rendered)
     for href in body_inspector.links:
         parsed_href = urlparse(href)
         if href.startswith("#"):
             continue
+        if href.startswith("//") or href.startswith("/\\"):
+            raise BuildError(f"{path}: protocol-relative article links are not allowed; use absolute HTTPS")
         if parsed_href.scheme:
             if parsed_href.scheme != "https" or not parsed_href.netloc:
                 raise BuildError(f"{path}: article links must use HTTPS")
@@ -500,6 +510,12 @@ def build_sitemap(articles: list[dict]) -> str:
 
 def build_site(output: Path, content_dir: Path = CONTENT) -> dict:
     articles = load_articles(content_dir)
+    output = output.resolve()
+    # The output directory is deleted before generation, so refuse targets
+    # whose loss would be catastrophic (filesystem root, home, this repo,
+    # or any ancestor of it) instead of trusting the caller.
+    if output.parent == output or output == Path.home() or ROOT == output or ROOT.is_relative_to(output):
+        raise BuildError(f"refusing to delete unsafe output directory: {output}")
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True, exist_ok=True)

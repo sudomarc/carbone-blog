@@ -118,6 +118,29 @@ class ArticleSchemaTests(unittest.TestCase):
             with self.assertRaisesRegex(build.BuildError, "duplicate article slug"):
                 build.load_articles(self.content)
 
+    def test_rejects_protocol_relative_article_links(self) -> None:
+        raw = article_text() + "\n\n[click](//evil.example/phish)\n"
+        path = self.add("measured-technology-example.md", raw)
+        with self.assertRaisesRegex(build.BuildError, "protocol-relative"):
+            build.parse_article(path)
+
+    def test_rejects_unknown_front_matter_fields(self) -> None:
+        # A draft flag must never be silently ignored and published anyway.
+        raw = article_text().replace('author = "CARBONE Notes"', 'author = "CARBONE Notes"\ndraft = true')
+        path = self.add("measured-technology-example.md", raw)
+        with self.assertRaisesRegex(build.BuildError, "unknown front matter"):
+            build.parse_article(path)
+
+    def test_rejects_level_one_heading_in_body(self) -> None:
+        raw = article_text() + "\n\n# A second title\n"
+        path = self.add("measured-technology-example.md", raw)
+        with self.assertRaisesRegex(build.BuildError, "level-1 heading"):
+            build.parse_article(path)
+
+    def test_refuses_unsafe_output_directory(self) -> None:
+        with self.assertRaisesRegex(build.BuildError, "unsafe output"):
+            build.build_site(ROOT, self.content)
+
     def test_builds_valid_empty_publication(self) -> None:
         output = Path(self.temp.name) / "dist-empty"
         build.build_site(output, self.content)
